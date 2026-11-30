@@ -53,6 +53,10 @@ regular_start_after_open_min      = 5    # in der Handelszeit: kein Einstieg in 
 regular_no_entry_before_close_min = 30   # ... und kurz vor Schluss (wie die alte Regel)
 shadows            = true     # die Modelle aus [llm] shadow bewerten jede Meldung mit (fast_shadow), ohne Einfluss auf den Handel
 max_age_s          = 300      # so alt darf die Meldung höchstens sein (PR Newswire kommt 1,5 bis 3,5 Minuten verspätet)
+rate_only_until_s  = 900      # ältere Meldungen bis zu diesem Alter werden noch bewertet und protokolliert (fast_rated mit
+                              # late = true), aber nie gehandelt: für die Trefferquote der KI und für die Frage, was der
+                              # Kurs dann noch tut. Business Wire kommt im Median nach 334 Sekunden. 0 = aus
+                              # (Freigabe Josh 30.11.2026, Vorschlag 4 im Rückblick W48)
 min_surprise       = 7        # KI-Bewertung 0-10
 min_confidence     = 7        # KI-Bewertung 0-10
 min_impact         = 1        # mindestens "mittel"

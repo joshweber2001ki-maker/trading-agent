@@ -21,7 +21,10 @@ than the move itself, and the free price feed shows next to nothing there. So:
   from the price seen, which is where the order is filled.
 
 Every rating is logged whether or not it leads to a trade; a source can also be rated without
-being traded at all (`rate_only`), to measure how often the rating is right.
+being traded at all (`rate_only`), to measure how often the rating is right. The same goes for an
+announcement that arrives too old to trade: up to `rate_only_until_s` it is still rated and logged
+(`late`), never traded. That shows how well the reading holds on those too, and what the price
+still did once the bot had it (approved by Josh on 30.11.2026).
 """
 import asyncio
 from datetime import timedelta
@@ -50,7 +53,8 @@ class FastStrategy:
         self.entering = set()      # stocks for which an entry is being decided this moment
         self.earlier = {}          # stock -> the announcements seen of it lately: (published, source, headline)
         self.sem = asyncio.Semaphore(4)
-        self.stats = {"received": 0, "rated": 0, "candidates": 0, "entered": 0}
+        # rated: every rating; late: those of them that came too old to trade; candidates: only ones that could be traded
+        self.stats = {"received": 0, "rated": 0, "candidates": 0, "entered": 0, "late": 0}
 
     def reset_day(self):
         if len(self.seen) > 20000:
@@ -175,8 +179,13 @@ class FastStrategy:
         def skip(reason, **kw):
             self.journal.event("fast_skipped", reason=reason, **base, **kw)
 
-        if age > cfg["max_age_s"]:
+        # Too old to trade is not too old to read: up to rate_only_until_s the announcement is still
+        # rated and logged, marked `late`, and never traded.
+        late = age > cfg["max_age_s"]
+        if age > max(cfg["max_age_s"], cfg.get("rate_only_until_s") or 0):
             return skip("stale")
+        if late:
+            base["late"] = True
         if is_noise(head):
             return skip("noise")
         if not await self.universe.asset(sym):
@@ -221,6 +230,7 @@ class FastStrategy:
         if res["error"]:
             return skip(res["error"][:200])
         self.stats["rated"] += 1
+        self.stats["late"] += late
         v = res["verdict"]
         rated_age = (now() - published).total_seconds()
         base.update(verdict=v, model=res["model"], model_s=res["seconds"], tokens_in=res["tokens_in"],
@@ -234,11 +244,13 @@ class FastStrategy:
         if v["direction"] == "none" or v["impact"] < cfg["min_impact"] \
                 or v["surprise"] < cfg["min_surprise"] or v["confidence"] < cfg["min_confidence"]:
             return
-        self.stats["candidates"] += 1
 
         def reject(reason, **kw):
             self.journal.event("fast_rejected", reason=reason, **base, **kw)
 
+        if late:
+            return reject("too_old")            # read for the record only: it was too old when it arrived
+        self.stats["candidates"] += 1
         if art.get("rate_only"):
             return reject("source_off")         # this source is rated to measure it, but not traded yet
         if rated_age > cfg["max_age_s"]:

@@ -312,6 +312,12 @@ def fast_stats(rated, speed, skipped, rejected, limits, shadows=()):
     price was on the predicted side of the price before the announcement. That says whether the KI
     reads announcements correctly. It does not say that a trade would have paid: what a late order
     gets, and what the spread costs, is another matter (memory/strategy.md, "Dritte Auswertung").
+
+    Announcements that arrived too old to trade are rated all the same since 30.11.2026 (`late`).
+    They count in the numbers above like any other rating: the model is not told how old an
+    announcement is. For them, and for comparison for the ones that came in time, `rest` shows what
+    the price still did from minute 5 to minute 15 and to minute 30, in the rated direction: whether
+    anything was left by the time such an announcement reached the bot.
     """
     min_surprise, min_confidence, min_impact = limits
 
@@ -361,8 +367,19 @@ def fast_stats(rated, speed, skipped, rejected, limits, shadows=()):
                          for e, r in sorted(seen, key=lambda p: -abs(p[1]["r300"]))[:8]],
         }
 
+    def rest(rows):
+        """From minute 5 on: the price at minute 15 and at minute 30 against the price at minute 5."""
+        seen = [(e, after(e)) for e in rows if after(e)]
+
+        def span(key):
+            xs = [round((r[key] - r["r300"]) * sign(e), 3) for e, r in seen if r.get(key) is not None]
+            return {"n": len(xs), "avg": avg(xs), "for": sum(1 for x in xs if x > 0),
+                    "against": sum(1 for x in xs if x < 0), "flat": sum(1 for x in xs if x == 0)}
+        return {"to_15": span("r900"), "to_30": span("r1800")}
+
     directed = [e for e in rated if direction(e) in ("up", "down")]
     quiet = [e for e in rated if direction(e) == "none" and after(e)]
+    late = [e for e in rated if e.get("late")]
     kind = lambda e: KINDS.get(e.get("source"), "Pressemitteilungen")
     category = lambda e: (e.get("verdict") or {}).get("category") or "?"
 
@@ -392,6 +409,14 @@ def fast_stats(rated, speed, skipped, rejected, limits, shadows=()):
                  "moved_anyway": sum(1 for e in quiet if mover(after(e)))},
         "skipped": dict(Counter(e.get("reason", "?") for e in skipped).most_common()),
         "rejected": dict(Counter(e.get("reason", "?") for e in rejected).most_common()),
+        # too old to trade on arrival, rated all the same: how the reading held, and what was left after minute 5
+        "late": {"n": len(late), "age_s_median": med(e.get("age_s") for e in late),
+                 "by_source": dict(Counter(e.get("source") or "?" for e in late).most_common()),
+                 "directed": group([e for e in late if direction(e) in ("up", "down")]),
+                 "candidates": short([e for e in late if candidate(e)]),
+                 "rest": rest([e for e in late if direction(e) in ("up", "down")]),
+                 "rest_candidates": rest([e for e in late if candidate(e)]),
+                 "rest_in_time": rest([e for e in directed if not e.get("late")])},
         # what kind of announcement, and what the rating took it for: a kind is worth trading only
         # once enough of its ratings have been measured and enough of them were right
         "by_kind": {k: {"rated": sum(1 for e in rated if kind(e) == k),
@@ -683,6 +708,7 @@ def markdown(r):
                 f'handelbarer Ausschlag bei {fa["none"]["moved_anyway"]}',
                 f'- nicht bewertet (Grund): {fa["skipped"] or "keine"}',
                 f'- Kandidaten ohne Einstieg (Grund): {fa["rejected"] or "keine"}']
+
         def fk(g):
             if not g["n"]:
                 return "keine"
@@ -692,6 +718,22 @@ def markdown(r):
                     f'{g["flat_5"]}; bei handelbaren Ausschlägen richtig {g["movers_right"]} von {g["movers"]}')
         out += [f'- {k}: bewertet {v["rated"]}; mit Richtung {fk(v["directed"])}; Kandidaten {fk(v["candidates"])}'
                 for k, v in fa["by_kind"].items()]
+
+        def fr(x):
+            if not x["n"]:
+                return "noch nicht gemessen"
+            return f'im Schnitt {x["avg"]:+.2f} % (weiter {x["for"]}, zurück {x["against"]}, unverändert {x["flat"]})'
+        la = fa["late"]
+        if la["n"]:
+            out += [f'- zu alt für den Handel eingetroffen und trotzdem bewertet (nie gehandelt; in den Zahlen oben enthalten): '
+                    f'{la["n"]} Meldungen {la["by_source"]}, Alter beim Eintreffen {la["age_s_median"]} s. '
+                    f'Mit Richtung: {fg(la["directed"])}. Kandidaten darunter: {fk(la["candidates"])}',
+                    f'- war nach 5 Minuten noch etwas zu holen? Kurs von Minute 5 bis Minute 15 nach der Meldung, in '
+                    f'vorhergesagter Richtung, bei den zu alt eingetroffenen Bewertungen mit Richtung: {fr(la["rest"]["to_15"])}; '
+                    f'bis Minute 30: {fr(la["rest"]["to_30"])}. Nur deren Kandidaten: bis Minute 15 '
+                    f'{fr(la["rest_candidates"]["to_15"])}; bis Minute 30 {fr(la["rest_candidates"]["to_30"])}. Zum Vergleich '
+                    f'die rechtzeitig eingetroffenen: bis Minute 15 {fr(la["rest_in_time"]["to_15"])}; bis Minute 30 '
+                    f'{fr(la["rest_in_time"]["to_30"])}. (Letzter Kurs ohne Spanne; unter 30 Fällen nur ein Hinweis.)']
         if fa["by_category"]:
             out.append("- nach Art der Meldung laut KI (Bewertungen mit Richtung; richtig / falsch / ohne Bewegung "
                        "unter den gemessenen): "

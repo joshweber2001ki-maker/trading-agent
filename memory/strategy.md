@@ -665,7 +665,8 @@ Wirkung, ruhige Aktie), die erlaubte Spanne bei 0,5 %. In diesem Fall liegt der 
 kann sofort auslösen. Bei mittlerer Schwankung sind es 0,75 % (Wirkung 1) und 1,5 % (Wirkung 2). Vorschlag:
 kein Einstieg, wenn die gesehene Spanne größer ist als der halbe Abstand zum Stop. Zweitens: Business Wire
 kommt im Median 334 Sekunden nach der Veröffentlichung an, das Höchstalter ist 300 Sekunden; mehr als die
-Hälfte seiner Meldungen wird deshalb gar nicht bewertet (`fast_skipped`, `stale`).
+Hälfte seiner Meldungen wird deshalb gar nicht bewertet (`fast_skipped`, `stale`). **Der zweite Punkt ist
+seit 30.11.2026 entschieden,** siehe „Nach 300 Sekunden“ weiter unten.
 
 **Was die ersten Tage zeigen müssen** (am echten Konto noch nie gelaufen):
 
@@ -682,6 +683,59 @@ Hälfte seiner Meldungen wird deshalb gar nicht bewertet (`fast_skipped`, `stale
 Umsatz; vom Dossier noch die erwartete Bewegung aus Optionspreisen und die frühere Prognose der Firma;
 Zahlenvergleich im Code; zweiter Weg zu den SEC-Meldungen. Stufe 1 (Interactive Brokers als Datenquelle, rund 40 $ im Monat und
 500 $ Guthaben) erst, wenn Josh dort ein Konto hat und Stufe 0 zwei Wochen gemessen ist.
+
+## Nach 300 Sekunden: zu alte Meldungen werden bewertet, nicht gehandelt (Freigabe Josh 30.11.2026)
+
+**Die Regel.** Das Höchstalter für den Handel bleibt bei 300 Sekunden (`[fast] max_age_s`). Kommt eine Meldung
+älter an, wird sie bis zu einem Alter von 900 Sekunden trotzdem bewertet, auch von den mitlaufenden Modellen,
+und protokolliert (`fast_rated` und `fast_shadow` mit `late`); eine Order gibt es nie. Wäre sie nach der
+Bewertung ein Kandidat, steht sie als `fast_rejected` mit dem Grund `too_old` im Protokoll. Der Schalter ist
+`[fast] rate_only_until_s = 900`, mit 0 gilt wieder die alte Regel. Im Lebenszeichen zählt `fast.rated` alle
+Bewertungen, `fast.late` die zu alt eingetroffenen, `fast.candidates` nur, was gehandelt werden durfte. Das
+Modell erfährt das Alter einer Meldung nicht (nur den Zeitstempel der Veröffentlichung, nicht die Uhrzeit);
+die späten Bewertungen sind deshalb mit den frischen vergleichbar und zählen in der Trefferquote mit.
+
+**Warum.** Business Wire kommt im Median nach 334 Sekunden an. In der Woche vom 23. bis 27.11. wurden 83 seiner
+Meldungen als zu alt übersprungen (5 bis 10 Minuten alt) und nur 35 bewertet. Für die Trefferquote der KI
+fehlen diese Fälle. Erwartete Mehrkosten: rund 15 Bewertungen am Tag, etwa 1 $ pro Woche für alle drei Modelle.
+
+**Ist nach 300 Sekunden noch etwas zu holen? Nachrechnung vom 30.11.2026.** Grundlage sind die 135 handelbaren
+Ausschläge vom 13. bis 27.11. mit Minutenverlauf (mindestens 1 % Bewegung und 100.000 $ Umsatz in fünf Minuten,
+ohne Anlegeraufrufe von Kanzleien: 81 SEC-Meldungen, 38 von PR Newswire, 16 von Business Wire). Gerechnet ist
+ein Einstieg 300 Sekunden nach der Meldung in Richtung der bis dahin gelaufenen Bewegung, zum letzten Kurs,
+ohne Spanne. Die Zahlen sind Prozentpunkte gegenüber dem Kurs vor der Meldung.
+
+| Gruppe | Fälle | bis 300 s gelaufen (Median) | 5 min später: weiter / zurück | 10 min später | 15 min später | Median nach 15 min | Mittel nach 15 min |
+|---|---|---|---|---|---|---|---|
+| alle | 131 | 2,89 % | 61 / 53 | 52 / 68 | 59 / 60 | 0,00 | −0,94 |
+| Pressemitteilungen | 53 | 4,40 % | 22 / 23 | 22 / 27 | 26 / 20 | 0,00 | −0,66 |
+| davon Business Wire | 16 | 5,09 % | 7 / 7 | 5 / 10 | 6 / 8 | −0,12 | −0,09 |
+| davon ohne Quartalszahlen | 25 | 3,09 % | 7 / 12 | 9 / 13 | 13 / 6 | +0,07 | −1,35 |
+| SEC-Meldungen | 78 | 2,49 % | 39 / 30 | 30 / 41 | 33 / 40 | −0,10 | −1,13 |
+| 13. bis 20.11. | 69 | 2,38 % | 27 / 31 | 23 / 38 | 30 / 33 | 0,00 | −1,79 |
+| 23. bis 27.11. | 62 | 3,71 % | 34 / 22 | 29 / 30 | 29 / 27 | 0,00 | +0,01 |
+
+- Ab 300 Sekunden läuft der Kurs etwa so oft zurück wie weiter. Der Median liegt bei null, das Mittel leicht
+  im Minus, weil einzelne dünn gehandelte Aktien hart zurückschnappen.
+- In den 15 Minuten nach einem solchen Einstieg lief der Kurs im Median 1,8 Punkte dafür und 2,1 Punkte
+  dagegen; in 69 von 123 Fällen ging er mehr als 1,5 Punkte gegen die Position, also über den Stop der
+  Wirkungs-Stufe „groß“ hinaus.
+- Mit der Richtung der KI statt der bisherigen Bewegung (22 Bewertungen mit Richtung und Minutenverlauf):
+  5 Minuten später 7 dafür, 5 dagegen, 10 ohne Bewegung; 15 Minuten später 5 dafür, 9 dagegen. Die
+  Wochenstatistik rechnet für die 48 Bewertungen mit Richtung der Woche vom 23.11. von Minute 5 bis Minute 15
+  im Schnitt +0,21 % (16 weiter, 13 zurück, 19 unverändert), bis Minute 30 −0,02 %.
+- Zwei Regeln stünden einem späten Einstieg ohnehin im Weg. Nicht hinterherlaufen: Von 53 handelbaren
+  Pressemitteilungen war der Kurs nach 300 Sekunden nur bei 17 höchstens 2,5 % gelaufen (Grenze bei Wirkung
+  „groß“), bei Business Wire bei 4 von 16. Die Spanne: Bei den Fällen von Business Wire lag sie 60 Sekunden nach
+  der Meldung im Median bei 2,1 %, bei 2 von 13 unter 0,5 %; für 300 Sekunden ist sie nicht gemessen.
+- Einzelne Fälle liefen weiter (Applied Optoelectronics +2,1 Punkte in den 15 Minuten nach Minute 5, Jaguar
+  Health +5,5), andere drehten (Kohl's −6,7). Vorab zu unterscheiden waren sie in dieser Rechnung nicht.
+
+Folgerung: Nach diesen Daten ist nach 300 Sekunden im Schnitt nichts mehr zu holen; das Höchstalter für den
+Handel bleibt. Es sind zwei Wochen, 16 Fälle bei Business Wire, und die Richtung ist ein Ersatzmaß. Ob die
+Bewertung der KI unter den späten Meldungen solche findet, die weiterlaufen, zeigt ab jetzt die Wochenstatistik
+(Abschnitt „Sofort-Einstieg“, Zeile „war nach 5 Minuten noch etwas zu holen?“), sobald 30 späte Bewertungen
+mit Richtung vorliegen.
 
 ## Bekannte Schwächen des Tests
 
@@ -794,4 +848,8 @@ Zahlenvergleich im Code; zweiter Weg zu den SEC-Meldungen. Stufe 1 (Interactive 
   Quartale und das Jahr von Alpha Vantage als Vorwissen der Bewertung. SEC-Liste: Ein einzelner Aussetzer
   (rund jede zwanzigste Abfrage bekommt in 6 Sekunden keine Antwort) kostet keine Wartezeit mehr, erst
   ab dem dritten in Folge fragt der Bot seltener.
-
+- 2026-11-30 (Freigabe Josh, Vorschlag 4 im Rückblick W48; aktiv ab dem nächsten Neustart): Meldungen, die
+  älter als 300 Sekunden ankommen, werden bis 900 Sekunden noch bewertet und protokolliert (`late`), aber nie
+  gehandelt (`[fast] rate_only_until_s`). Die Wochenstatistik zeigt für sie, was der Kurs von Minute 5 bis
+  Minute 15 und 30 noch tat. Nachrechnung an den Protokollen: Ab 300 Sekunden läuft der Kurs so oft zurück wie
+  weiter, siehe „Nach 300 Sekunden“.

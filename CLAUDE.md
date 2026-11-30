@@ -1,6 +1,6 @@
 # Trading-Bot (Alpaca Paper-Trading)
 
-Stand: 2026-11-25. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
+Stand: 2026-11-30. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
 Positionen im **Paper-Konto** testen. Schwerpunkt seit dem 24.11.2026 (Entscheidung Josh): Meldungen
 OHNE Quartalszahlen (Übernahmen, Verträge, Kapitalerhöhungen, Personalien), sofort nach der Meldung,
 vor, in und nach der Handelszeit. Abgeschaltet, der Code bleibt im Repo: der Ausbruch aus der
@@ -34,7 +34,7 @@ bewertet nur Nachrichten, alles andere sind feste Regeln aus `config.toml`.
 | `bot/speed.py` | Tempo-Messung nach Börsenschluss: Kursverlauf im Sekundentakt nach jeder Meldung; kein Handel |
 | `tools/check.py` | Verbindungstest |
 | `tools/guard.py` | Wächter, läuft jede Minute unabhängig vom Bot: schließt kurz vor Börsenschluss alles, falls der Bot es nicht getan hat; mit `[extended]` auch vor dem Ende der Sitzungen vor und nach der Börse und sobald der Bot dort drei Minuten kein Lebenszeichen gibt |
-| `tools/weekly_stats.py` | Wochenstatistik aus den Protokollen; Abschnitt „Sofort-Einstieg“: jede Bewertung gegen den Kursverlauf derselben Meldung (Trefferquote der KI), getrennt nach Pressemitteilungen und SEC-Meldungen und nach Art der Meldung, dazu der Blick auf den Markt (Proben, Spanne) und die mitbewertenden Modelle; Abschnitt „Nachrichtenquellen“: Verspätung je Quelle, auch der SEC-Liste und von WireAlpha |
+| `tools/weekly_stats.py` | Wochenstatistik aus den Protokollen; Abschnitt „Sofort-Einstieg“: jede Bewertung gegen den Kursverlauf derselben Meldung (Trefferquote der KI), getrennt nach Pressemitteilungen und SEC-Meldungen und nach Art der Meldung, dazu der Blick auf den Markt (Proben, Spanne), die mitbewertenden Modelle und für zu alt eingetroffene Meldungen, was der Kurs nach Minute 5 noch tat; Abschnitt „Nachrichtenquellen“: Verspätung je Quelle, auch der SEC-Liste und von WireAlpha |
 | `tools/backtest_orb.py` | grobe Rückrechnung der Ausbruchs-Strategie (braucht Alpaca-Schlüssel) |
 | `tools/replay_news.py` | einen vergangenen Tag durch die News-Strategie spielen (braucht beide Schlüssel) |
 | `tools/speed_check.py` | eine einzelne Meldung von Hand nachmessen (braucht Alpaca-Schlüssel) |
@@ -114,6 +114,13 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   mit dem der Broker die Position bewertet. In der Handelszeit liegen Stop und Ziel als Orders beim Broker,
   gerechnet ab dem gesehenen Brief- oder Geldkurs.
 - **Alles handelt sofort, nichts wird erst gemessen** (Entscheidung Josh 24.11.2026, „ist ja Paper-Trading“).
+- **Zu alt für den Handel, trotzdem bewertet** (Freigabe Josh 30.11.2026, Vorschlag 4 im Rückblick W48): Kommt
+  eine Meldung älter als 300 Sekunden an (Business Wire im Median nach 334), wird sie bis zu einem Alter von
+  900 Sekunden noch bewertet und protokolliert (`fast_rated` mit `late`), aber nie gehandelt
+  (`[fast] rate_only_until_s`; 0 = aus). Das vergrößert die Stichprobe für die Trefferquote der KI, und die
+  Wochenstatistik zeigt, was der Kurs von Minute 5 bis Minute 15 und 30 noch tat. Nachgerechnet am 30.11. an
+  135 handelbaren Ausschlägen: Ab 300 Sekunden lief der Kurs so oft zurück wie weiter (`memory/strategy.md`,
+  „Nach 300 Sekunden“). Das Höchstalter für den Handel bleibt deshalb bei 300 Sekunden.
 - **Pressemitteilungen:** PR Newswire (im Median 98 Sekunden zu spät) und Business Wire (rund 340 Sekunden)
   über ihre Feeds; GlobeNewswire weist den Server ab (403), nicht umgehen. Dazu WireAlpha per Push
   (PR Newswire, Business Wire, GlobeNewswire, AccessWire), sobald Josh den Schlüssel eingetragen hat;
@@ -146,9 +153,10 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
 - Rest des Dossiers: erwartete Bewegung aus Optionspreisen, frühere Prognose der Firma, und der
   Zahlenvergleich im Code statt durch die KI.
 - Zweiter Weg zu den SEC-Meldungen (die Liste gab am 19.11. einen Tag lang keine Antwort).
-- Zwei offene Punkte für Josh aus der Prüfung des Umbaus (`memory/strategy.md`, „Offener Punkt für Josh“):
-  Der engste Stop (0,45 %) liegt innerhalb der erlaubten Spanne (0,5 %); Business Wire kommt meist später
-  an als das Höchstalter von 300 Sekunden.
+- Ein offener Punkt für Josh aus der Prüfung des Umbaus (`memory/strategy.md`, „Offener Punkt für Josh“):
+  Der engste Stop (0,45 %) liegt innerhalb der erlaubten Spanne (0,5 %). Der zweite Punkt (Business Wire kommt
+  meist später an als das Höchstalter von 300 Sekunden) ist seit 30.11. entschieden: Das Höchstalter für den
+  Handel bleibt, ältere Meldungen werden nur bewertet.
 - Interactive Brokers als Datenquelle (Kurse 4,50 $, Benzinga-Meldungen 35 $ im Monat): erst, wenn Josh
   dort ein Konto mit mindestens 500 $ hat; vorher lässt sich nichts bauen oder prüfen. RTPR scheidet aus:
   Seine Bedingungen verbieten die Nutzung in einem Handels-Bot.
@@ -190,11 +198,13 @@ aus (`tools/weekly_stats.py`, „mitbewertet von …“). Welches Modell entsche
   Sitzungsende (`session_end`); alle fünf Minuten, wie viel die Kursquelle zeigt (`feed_view`:
   je Gruppe `n` Aktien, davon `seeing` mit brauchbarem Kurs); vom Sofort-Einstieg jede Bewertung
   (`fast_rated`, auch ohne Trade; `source: sec` = Pflichtmitteilung, `article` ist dann ihre
-  Zugangsnummer; `seen_before` = die KI bekam frühere Meldungen derselben Firma als Vorwissen, `with_estimates` = die
-  Erwartungen für die kommenden Quartale und das Jahr; mit `news_speed` derselben Meldung zeigt sich, ob die Richtung stimmte), die Bewertung
+  Zugangsnummer; `seen_before` = die KI bekam frühere Meldungen derselben Firma als Vorwissen, `with_estimates` = die Erwartungen für die kommenden Quartale und das Jahr; `late` = die Meldung
+  kam älter als das Höchstalter an und wurde nur bewertet, nie gehandelt; mit `news_speed` derselben Meldung zeigt sich, ob die Richtung stimmte), die Bewertung
   derselben Meldung durch die mitlaufenden Modelle (`fast_shadow`), nicht bewertete Meldungen mit Grund
   (`fast_skipped`; `no_text` = Text der Pflichtmitteilung nicht abrufbar), Kandidaten ohne Einstieg mit Grund
-  (`fast_rejected`: `too_old`, `no_reference`, `max_open_strategy`, `entry_refused`; `source_off` = Quelle
+  (`fast_rejected`: `too_old` = die Bewertung lag erst nach dem Höchstalter vor, mit `late` war die Meldung
+  schon beim Eintreffen zu alt; `no_reference`, `max_open_strategy`, `entry_refused`, `not_shortable` = der
+  Broker lässt die Aktie nicht leer verkaufen; `source_off` = Quelle
   wird nur bewertet, nicht gehandelt (seit 24.11. keine mehr); `session_window` = erste 5 oder letzte 30 Minuten der Handelszeit;
   `session` = Sitzung endete während der Bewertung; `stray_share` = von einer Probe ist in dieser Aktie
   etwas liegen geblieben, siehe `error` mit `where: probe_leftover`;

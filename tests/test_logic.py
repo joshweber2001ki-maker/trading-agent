@@ -1357,6 +1357,49 @@ def test_weekly_stats_set_the_ratings_of_the_immediate_entry_against_the_price(t
     assert empty["by_strategy"]["fast"]["n"] == 1                      # entered on the 14th at 0:21 UTC: Friday evening of that week
 
 
+def test_weekly_stats_show_what_was_left_for_announcements_that_arrived_too_old_to_trade(tmp_path):
+    """Announcements that arrive too old to trade are rated all the same (late). The statistic shows how
+    the reading held and what the price still did from minute 5 on, next to the ones that came in time."""
+    logs = tmp_path / "logs"
+    logs.mkdir(parents=True)
+    (tmp_path / "config.toml").write_text("[fast]\nmin_surprise = 7\nmin_confidence = 7\nmin_impact = 1\n")
+    v = lambda d, s=8: {"symbol": "ACME", "direction": d, "surprise": s, "impact": 2, "confidence": 8, "category": "m&a"}
+
+    def rated(sec, article, verdict, age=120, **kw):
+        return {"t": f"2026-11-24T15:00:{sec:02d}Z", "kind": "fast_rated", "article": article, "source": "businesswire",
+                "symbol": "ACME", "headline": "Headline " + article, "phase": "regular", "age_s": age, "verdict": verdict,
+                "model": "claude-opus-5-5", "model_s": 1.5, "tokens_in": 2000, "tokens_out": 100, **kw}
+
+    def path(article, r300, r900, r1800):
+        return {"t": "2026-11-24T21:30:00Z", "kind": "news_speed", "src": "businesswire", "ref": article, "symbol": "ACME",
+                "t0": "2026-11-24T14:55:00Z", "session": "regular", "ref_age_s": 30, "r60": 0.0, "r300": r300, "r900": r900,
+                "r1800": r1800, "usd_60_300": 500000}
+    events = [rated(1, "a", v("up"), 340, late=True), path("a", 2.0, 3.0, 1.5),          # ran on for ten minutes, then back
+              rated(2, "b", v("down", 5), 420, late=True), path("b", -1.0, -1.0, 0.5),   # no candidate; nothing more, then against
+              rated(3, "c", v("none", 1), 500, late=True), path("c", 0.5, 0.5, 0.5),     # no direction: not part of the question
+              rated(4, "d", v("up"), 90), path("d", 1.0, 0.4, None),                     # in time: fell back after minute 5
+              {"t": "2026-11-24T15:00:05Z", "kind": "fast_rejected", "reason": "too_old", "late": True}]
+    (logs / "events-2026-11-24.jsonl").write_text("\n".join(json.dumps(e) for e in events))
+    (logs / "trades.jsonl").write_text("")
+    r = build(tmp_path, *week_of(datetime(2026, 11, 24).date()))
+    fa = r["fast"]
+    la = fa["late"]
+    assert (fa["rated"], fa["directed"]["n"], fa["candidates"]["n"], fa["rejected"]) == (4, 3, 2, {"too_old": 1})   # late ones count
+    assert (la["n"], la["age_s_median"], la["by_source"]) == (3, 420, {"businesswire": 3})
+    assert (la["directed"]["n"], la["directed"]["right_5"], la["directed"]["wrong_5"], la["candidates"]["n"]) == (2, 2, 0, 1)
+    assert la["rest"]["to_15"] == {"n": 2, "avg": 0.5, "for": 1, "against": 0, "flat": 1}
+    assert la["rest"]["to_30"] == {"n": 2, "avg": -1.0, "for": 0, "against": 2, "flat": 0}
+    assert la["rest_candidates"]["to_15"] == {"n": 1, "avg": 1.0, "for": 1, "against": 0, "flat": 0}
+    assert la["rest_in_time"]["to_15"] == {"n": 1, "avg": -0.6, "for": 0, "against": 1, "flat": 0}
+    assert la["rest_in_time"]["to_30"]["n"] == 0
+    md = markdown(r)
+    assert "zu alt für den Handel eingetroffen und trotzdem bewertet" in md and "3 Meldungen {'businesswire': 3}" in md
+    assert "im Schnitt +0.50 % (weiter 1, zurück 0, unverändert 1); bis Minute 30: im Schnitt -1.00 % (weiter 0, zurück 2" in md
+    assert "die rechtzeitig eingetroffenen: bis Minute 15 im Schnitt -0.60 % (weiter 0, zurück 1, unverändert 0); bis Minute 30 noch nicht gemessen" in md
+    # a week without late ratings: no such lines
+    assert "zu alt für den Handel" not in markdown(build(tmp_path, *week_of(datetime(2026, 11, 17).date())))
+
+
 def test_weekly_stats_tell_press_releases_from_filings_and_show_the_look_at_the_market(tmp_path):
     logs = tmp_path / "logs"
     logs.mkdir(parents=True)
@@ -2228,7 +2271,7 @@ def test_a_whole_morning_and_evening_out_of_hours_through_the_running_bot(tmp_pa
     assert broker.market_closes == 0 and broker.cancel_alls >= 2 and not await_none(broker.open_orders())
     daily = json.loads((tmp_path / "logs" / "daily" / f"{day}.json").read_text())
     assert (daily["basis"], daily["equity_start"], daily["trades"], daily["extended"]) == ("day_start", 100000.0, 3, True)
-    assert daily["fast"] == {"received": 2, "rated": 2, "candidates": 2, "entered": 1}
+    assert daily["fast"] == {"received": 2, "rated": 2, "candidates": 2, "entered": 1, "late": 0}
     status = json.loads((tmp_path / "logs" / "status.json").read_text())
     assert status["extended"] is True and status["open_trades"] == [] and status["news_stream"] is False
     assert status["wire_sources"]["wirealpha"]["connected"] is False and "handed_on" in status["edgar"]
@@ -2417,7 +2460,7 @@ def test_fresh_announcement_before_the_open_is_rated_and_bought_at_once(fast_rig
     assert t.meta["ref_price"] == 99.0 and t.meta["news_to_order_s"] == 120.0 and t.meta["with_expectations"] is True
     rated = events("fast_rated")[0]
     assert (rated["symbol"], rated["age_s"], rated["with_text"], rated["model"]) == ("ACME", 120, True, "claude-opus-5-5")
-    assert fast.stats == {"received": 1, "rated": 1, "candidates": 1, "entered": 1}
+    assert fast.stats == {"received": 1, "rated": 1, "candidates": 1, "entered": 1, "late": 0}
 
 
 def test_what_the_immediate_entry_leaves_alone(fast_rig, monkeypatch):
@@ -2432,7 +2475,7 @@ def test_what_the_immediate_entry_leaves_alone(fast_rig, monkeypatch):
             before = (model.day_calls, len(ex.trades))
             await fast.on_article(art)
             out[name] = (model.day_calls - before[0], len(ex.trades) - before[1])
-        await one("stale", article(1, age_s=301))                       # older than five minutes: not even rated
+        await one("stale", article(1, age_s=901))                       # older than fifteen minutes: not even rated
         await one("fund", article(2, sym="FUND"))
         await one("noise", article(3, head="Why is Acme stock moving today?"))
         await one("two_stocks", {**article(4), "symbols": ["ACME", "BETA"]})
@@ -2496,6 +2539,36 @@ def test_a_falling_stock_is_sold_short_and_a_rating_that_arrives_too_late_is_not
     assert (order["side"], order["limit_price"]) == ("sell", "94.05") and t.side == "short"
     # stop 2 % x 1.5 = 3 % above the fill, target 2 % x 3 = 6 % below it
     assert (t.entry_price, t.stop_price, t.target_price) == (97.95, 100.89, 92.07)
+
+
+def test_an_announcement_too_old_to_trade_is_still_rated_but_never_traded(fast_rig, monkeypatch):
+    """Business Wire arrives after about five and a half minutes. Up to rate_only_until_s such an
+    announcement is read and logged like any other, marked late, and no order goes out for it."""
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    model, other = FakeModel("claude-opus-5-5", "up"), FakeModel("claude-haiku-5-5", "up")
+    assert FAST_ON["fast"]["max_age_s"] == 300 and FAST_ON["fast"]["rate_only_until_s"] == 900
+    fast = make(model, cfg={**FAST_ON, "fast": {**FAST_ON["fast"], "shadows": True}}, shadows=[other])
+
+    async def go():
+        await fast.on_article(article(1, age_s=340))            # a candidate by its rating, but 340 s old on arrival
+        model.confidence = 5
+        await fast.on_article(article(2, age_s=899, sym="BETA"))   # rated, no candidate
+        await fast.on_article(article(3, age_s=901, sym="GAMMA"))  # older than that: not even rated
+        await asyncio.sleep(0)                                   # let the other model finish
+    asyncio.run(go())
+    assert not ex.trades and not api.orders and not events("fast_probe") and not events("error")
+    assert [(e["symbol"], e["age_s"], e.get("late")) for e in events("fast_rated")] == [("ACME", 340, True), ("BETA", 899, True)]
+    assert [(e["symbol"], e["reason"], e.get("late")) for e in events("fast_rejected")] == [("ACME", "too_old", True)]
+    assert [(e["symbol"], e["reason"]) for e in events("fast_skipped")] == [("GAMMA", "stale")]
+    assert all(e.get("late") for e in events("fast_shadow")) and len(events("fast_shadow")) == 2
+    # late ratings count as rated, not as candidates: a candidate is something the bot could have traded
+    assert fast.stats == {"received": 3, "rated": 2, "candidates": 0, "entered": 0, "late": 2}
+    # switched off, the old rule holds: older than max_age_s is not rated
+    off = make(model, cfg={**FAST_ON, "fast": {**FAST_ON["fast"], "rate_only_until_s": 0}})
+    before = model.day_calls
+    asyncio.run(off.on_article(article(4, age_s=340, sym="DELTA")))
+    assert model.day_calls == before and events("fast_skipped")[-1]["reason"] == "stale"
 
 
 def test_two_announcements_in_the_same_second_open_only_one_position(fast_rig, monkeypatch):
@@ -2798,7 +2871,7 @@ def test_a_source_can_be_rated_without_being_traded_and_other_models_rate_along(
     assert [e["reason"] for e in events("fast_skipped")] == ["no_text"]
     shadow = events("fast_shadow")
     assert [(e["model"], e["verdict"]["direction"], e["article"]) for e in shadow] == [("claude-haiku-5-5", "down", "0001234567-26-000123")]
-    assert fast.stats == {"received": 2, "rated": 1, "candidates": 1, "entered": 0}
+    assert fast.stats == {"received": 2, "rated": 1, "candidates": 1, "entered": 0, "late": 0}
 
 
 async def await_text(text):
