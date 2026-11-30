@@ -1,39 +1,39 @@
 {
- "t": "2026-11-30T21:06:57Z",
- "version": "5cf4b9fdb3a8ec7be8fd30854140f9412073a267",
+ "t": "2026-11-30T22:06:21Z",
+ "version": "c74e5b5bfb3f651235c7f02814568654ae982e38",
  "day": "2026-11-30",
  "trading_day": true,
  "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 84,
+ "llm_calls_today": 59,
  "llm_shadow_calls": {
-  "claude-haiku-5-5": 84,
-  "claude-sonnet-5-5": 84
+  "claude-haiku-5-5": 0,
+  "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 99,
+  "received": 124,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 24097,
-  "items": 737,
-  "matched": 108,
+  "polls": 1475,
+  "items": 455,
+  "matched": 130,
   "errors": 0
  },
  "wire_sources": {
-  "businesswire": {
-   "polls": 9650,
-   "items": 199,
-   "matched": 45,
+  "prnewswire": {
+   "polls": 886,
+   "items": 229,
+   "matched": 76,
    "errors": 0
   },
-  "prnewswire": {
-   "polls": 14447,
-   "items": 538,
-   "matched": 63,
+  "businesswire": {
+   "polls": 589,
+   "items": 226,
+   "matched": 54,
    "errors": 0
   },
   "finnhub": {
@@ -43,45 +43,46 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2649,
-   "items": 716,
-   "matched": 41,
+   "messages": 255,
+   "items": 135,
+   "matched": 13,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 9865,
-  "filings": 118,
-  "matched": 91,
-  "errors": 952,
-  "handed_on": 89,
+  "polls": 945,
+  "filings": 104,
+  "matched": 62,
+  "errors": 94,
+  "handed_on": 62,
   "looks": 300,
-  "median_s": 0.22,
-  "p90_s": 2.56
+  "median_s": 0.23,
+  "p90_s": 3.12
  },
  "fast": {
-  "received": 180,
-  "rated": 84,
-  "candidates": 5,
-  "entered": 0
+  "received": 179,
+  "rated": 59,
+  "candidates": 1,
+  "entered": 0,
+  "late": 8
  },
  "fast_enabled": true,
  "expectations": 46,
  "estimates": {
-  "asked": 23,
-  "with_estimates": 22,
+  "asked": 2,
+  "with_estimates": 2,
   "errors": 0,
-  "kept": 34,
-  "asked_today": 18
+  "kept": 36,
+  "asked_today": 20
  },
- "orb_stage": "idle",
+ "orb_stage": "done",
  "orb_pool": 0,
  "orb_watching": [],
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": true,
+ "flattened": false,
  "phase": "post",
  "extended": true
 }
