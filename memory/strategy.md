@@ -648,7 +648,10 @@ gesamten Markt eng. Eine weite sagt nichts, deshalb entscheidet dann die Probe.
 
 **Mitbewertung.** Haiku 5.5 und Sonnet 5.5 bewerten jede Meldung des Sofort-Einstiegs mit demselben Text
 und Vorwissen (`fast_shadow`). Sie entscheiden nichts. Die Wochenstatistik zeigt, wie oft sie mit Opus
-übereinstimmen und wie oft ihre eigene Richtung stimmte.
+übereinstimmen und wie oft ihre eigene Richtung stimmte. **Beendet am 30.11.2026**
+(Entscheidung Josh: nur Opus bewertet; `[fast] shadows = false`). Stand beim Ende, 149 gemeinsam bewertete
+Meldungen vom 24. bis 27.11.: Kandidaten Opus 4, Sonnet 2, Haiku 1, alle mit richtiger Richtung; falsche
+Richtungen nach fünf Minuten Opus 2, Sonnet 4, Haiku 4 (`reports/2026-W48.md`, Abschnitt 4).
 
 **Kosten.** Kein Abo. Für die KI geschätzt 3 bis 6 $ pro Handelstag statt rund 2,50 $, weil die
 SEC-Meldungen dazukommen (rund 110 bis 150 am Tag vor den Filtern nach Umsatz und Kurs). Jede Probe kostet
@@ -687,7 +690,8 @@ Zahlenvergleich im Code; zweiter Weg zu den SEC-Meldungen. Stufe 1 (Interactive 
 ## Nach 300 Sekunden: zu alte Meldungen werden bewertet, nicht gehandelt (Freigabe Josh 30.11.2026)
 
 **Die Regel.** Das Höchstalter für den Handel bleibt bei 300 Sekunden (`[fast] max_age_s`). Kommt eine Meldung
-älter an, wird sie bis zu einem Alter von 900 Sekunden trotzdem bewertet, auch von den mitlaufenden Modellen,
+älter an, wird sie bis zu einem Alter von 900 Sekunden trotzdem bewertet (auch von mitlaufenden Modellen, wenn sie
+eingeschaltet sind)
 und protokolliert (`fast_rated` und `fast_shadow` mit `late`); eine Order gibt es nie. Wäre sie nach der
 Bewertung ein Kandidat, steht sie als `fast_rejected` mit dem Grund `too_old` im Protokoll. Der Schalter ist
 `[fast] rate_only_until_s = 900`, mit 0 gilt wieder die alte Regel. Im Lebenszeichen zählt `fast.rated` alle
@@ -853,3 +857,5 @@ mit Richtung vorliegen.
   gehandelt (`[fast] rate_only_until_s`). Die Wochenstatistik zeigt für sie, was der Kurs von Minute 5 bis
   Minute 15 und 30 noch tat. Nachrechnung an den Protokollen: Ab 300 Sekunden läuft der Kurs so oft zurück wie
   weiter, siehe „Nach 300 Sekunden“.
+- 2026-11-30 (Entscheidung Josh): Nur Opus bewertet. Das Mitbewerten durch Haiku und Sonnet beim
+  Sofort-Einstieg ist abgeschaltet (`[fast] shadows = false`); der Modellvergleich endet damit.

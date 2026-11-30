@@ -2264,7 +2264,7 @@ def test_a_whole_morning_and_evening_out_of_hours_through_the_running_bot(tmp_pa
         ("stop", "soft", "pre", "fast"), ("session_end", "soft", "pre", "fast"), ("session_end", "soft", "post", "fast")]
     assert kinds["fast_rated"] == 2 and trades[2]["meta"]["ref_price"] == 99.0 and trades[2]["price_changes"] >= 1
     assert [(r["source"], r["reason"]) for r in rows if r["kind"] == "fast_rejected"] == [("prnewswire", "already_in_symbol")]
-    assert kinds["fast_probe"] == 1 and kinds["fast_shadow"] == 4      # two more models are asked about both announcements
+    assert kinds["fast_probe"] == 1 and not kinds.get("fast_shadow")    # only the deciding model rates (since 30.11.2026)
     start = next(r for r in rows if r["kind"] == "day_start")
     assert (start["news"], start["look"], start["sec_rated"], start["sec_traded"], start["wirealpha"]) == (False, True, True, True, False)
     assert [r["phase"] for r in rows if r["kind"] == "session_end"] == ["pre", "post"]
@@ -2847,7 +2847,9 @@ def test_a_source_can_be_rated_without_being_traded_and_other_models_rate_along(
     api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
     monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
     main, haiku = FakeModel("claude-opus-5-5", "up"), FakeModel("claude-haiku-5-5", "down")
-    fast = make(main, cfg=FAST_V2, shadows=[haiku, FakeModel("claude-opus-5-5", "down")])
+    rate_along = {**FAST_V2, "fast": {**FAST_V2["fast"], "shadows": True}}   # switched off in config.toml since 30.11.2026
+    assert CFG["fast"]["shadows"] is False
+    fast = make(main, cfg=rate_along, shadows=[haiku, FakeModel("claude-opus-5-5", "down")])
     assert [c.model for c in fast.shadows] == ["claude-haiku-5-5"]     # the deciding model does not rate twice
     assert make(main, shadows=[haiku]).shadows == []                    # and without the switch nobody rates along
 

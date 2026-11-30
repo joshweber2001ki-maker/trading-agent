@@ -51,7 +51,9 @@ enabled            = true
 sessions           = ["pre", "regular", "post"]
 regular_start_after_open_min      = 5    # in der Handelszeit: kein Einstieg in den ersten Minuten ...
 regular_no_entry_before_close_min = 30   # ... und kurz vor Schluss (wie die alte Regel)
-shadows            = true     # die Modelle aus [llm] shadow bewerten jede Meldung mit (fast_shadow), ohne Einfluss auf den Handel
+shadows            = false    # true = die Modelle aus [llm] shadow bewerten jede Meldung mit (fast_shadow), ohne Einfluss
+                              # auf den Handel. Aus seit 30.11.2026 (Entscheidung Josh: nur Opus bewertet, der Vergleich
+                              # mit Haiku und Sonnet ist beendet)
 max_age_s          = 300      # so alt darf die Meldung höchstens sein (PR Newswire kommt 1,5 bis 3,5 Minuten verspätet)
 rate_only_until_s  = 900      # ältere Meldungen bis zu diesem Alter werden noch bewertet und protokolliert (fast_rated mit
                               # late = true), aber nie gehandelt: für die Trefferquote der KI und für die Frage, was der
@@ -305,6 +307,8 @@ max_news = 25
 # Opus; Haiku (bis dahin das entscheidende Modell) und Sonnet bewerten jede Meldung in der Handelszeit
 # zum Vergleich mit ("Schatten"), ohne Einfluss auf den Handel. Auswertung im Wochenrückblick.
 model              = "claude-opus-5-5"
+# Mitlaufende Modelle. Seit 30.11.2026 ohne Wirkung: Beim Sofort-Einstieg ist das Mitbewerten abgeschaltet
+# ([fast] shadows = false), und die alte Regel, bei der sie sonst mitlaufen und Haiku einspringt, ist aus ([news]).
 shadow             = ["claude-haiku-5-5", "claude-sonnet-5-5"]
 fallback           = "claude-haiku-5-5"   # dessen Bewertung zählt, wenn das entscheidende Modell nicht antwortet (muss in shadow stehen)
 parallel           = 6       # so viele Meldungen werden gleichzeitig bewertet

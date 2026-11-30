@@ -135,8 +135,9 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   gesehen hat (eine Pflichtmitteilung wiederholt oft eine Pressemitteilung), bei Pflichtmitteilungen der
   Hinweis darauf, bei Berichten die Erwartungen der Analysten für das berichtete Quartal (Finnhub) und, seit
   25.11., für die kommenden Quartale und das Jahr (Alpha Vantage; auch bei Meldungen über den Ausblick).
-- **Nur zum Vergleich:** Haiku und Sonnet bewerten jede Meldung des Sofort-Einstiegs mit (`fast_shadow`),
-  ohne Einfluss auf den Handel. Die SEC-Meldungen, die WireAlpha liefert, werden nur gemessen.
+- **Nur Opus bewertet** (Entscheidung Josh 30.11.2026): Das Mitbewerten durch Haiku und Sonnet
+  (`fast_shadow`) lief vom 24. bis 30.11. und ist abgeschaltet (`[fast] shadows = false`). Die SEC-Meldungen,
+  die WireAlpha liefert, werden nur gemessen.
 - **Abgeschaltet:** die alte Regel mit Kursbestätigung, Alpacas Nachrichtenstrom (`[news] stream = false`;
   Stunden verspätet, jede siebte Meldung zur falschen Firma) und die Finnhub-Nachrichten.
 
@@ -172,11 +173,13 @@ eine offene Position vor und nach der Börse am echten Markt (`tools/price_probe
 
 ## Modelle
 
-Seit dem 18.11.2026 bewertet Opus 5.5 und entscheidet (Wunsch von Josh). Haiku 5.5 und Sonnet 5.5
-bewerten zum Vergleich mit: bis 24.11. bei der alten Regel in der Handelszeit (`news_shadow`), seitdem
-bei jeder Meldung des Sofort-Einstiegs (`fast_shadow`, `[fast] shadows`). Der Wochenrückblick wertet das
-aus (`tools/weekly_stats.py`, „mitbewertet von …“). Welches Modell entscheidet, legt Josh fest; bis dahin
-`[llm]` in `config.toml` nicht ändern. Einzelheiten: `memory/strategy.md`, „Modelltest“.
+Seit dem 18.11.2026 bewertet Opus 5.5 und entscheidet (Wunsch von Josh). Haiku 5.5 und Sonnet 5.5 haben
+zum Vergleich mitbewertet: bis 24.11. bei der alten Regel in der Handelszeit (`news_shadow`), vom 24. bis
+30.11. bei jeder Meldung des Sofort-Einstiegs (`fast_shadow`). Am 30.11.2026 hat Josh entschieden: Es bleibt
+bei Opus, Haiku und Sonnet laufen nicht mehr mit (`[fast] shadows = false`; `[llm] shadow` wirkt nur noch bei
+der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports/2026-W47.md` und
+`reports/2026-W48.md`, jeweils Abschnitt 4. Welches Modell entscheidet, legt Josh fest; `[llm]` in
+`config.toml` nicht ohne ihn ändern. Einzelheiten: `memory/strategy.md`, „Modelltest“.
 
 ## Protokolle lesen
 
