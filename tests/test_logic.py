@@ -1642,8 +1642,10 @@ def test_trading_runs_with_the_values_josh_approved_on_19_and_24_november():
     assert fast["max_notional"] == 10000 and fast["max_notional_small"] == 5000 and fast["max_open"] == 1
     # 24.11.: the immediate entry also during the session, with a look at bid and offer before every entry
     assert fast["max_hold_min"] == {"pre": 15, "regular": 15, "post": 10} and fast["sessions"] == ["pre", "regular", "post"]
-    assert (fast["regular_start_after_open_min"], fast["regular_no_entry_before_close_min"]) == (5, 30)
-    assert fast["look"] == {"enabled": True, "quote_fresh_s": 10, "max_spread_pct": 0.5, "max_against_pct": 0.5,
+    # 1.12.: wider windows during the session; out of hours a spread of up to 3 %, with the stop beyond it
+    assert (fast["regular_start_after_open_min"], fast["regular_no_entry_before_close_min"]) == (2, 15)
+    assert fast["look"] == {"enabled": True, "quote_fresh_s": 10, "max_spread_pct": 0.5, "max_spread_pct_extended": 3.0,
+                            "stop_beyond_spread": True, "max_against_pct": 0.5,
                             "limit_offset_pct": 0.2, "probe_wait_s": 3, "probe_back_pct": 0.5}
     # the old rule with price confirmation and Alpaca's news stream are off; the model is still the one Josh chose
     assert CFG["news"]["enabled"] is False and CFG["news"]["stream"] is False and CFG["orb"]["enabled"] is False
@@ -2683,11 +2685,11 @@ def test_an_entry_needs_a_narrow_market_that_has_not_run_away(fast_rig, monkeypa
 
     async def go():
         out = {}
-        out["wide"] = await one(1, 100.0, spread=0.8)                   # 0.8 % between bid and offer
+        out["wide"] = await one(1, 99.6, spread=3.5)                    # 3.5 % between bid and offer: more than the 3 % allowed
         out["against"] = await one(2, 98.2)                             # good news, but the offer is 0.76 % below the old price
         out["ran_away"] = await one(3, 102.0)                           # beyond half of the expected 5 %
         out["feed_too_far"] = await one(4, 102.0, quote_age_s=2)        # the feed shows it: no probe needed
-        out["feed_wide"] = await one(5, 100.0, spread=0.8, quote_age_s=2)   # one exchange's wide quote says nothing: probe
+        out["feed_wide"] = await one(5, 99.6, spread=3.5, quote_age_s=2)    # one exchange's wide quote says nothing: probe
         out["enters"] = await one(6, 100.0)
         await ex.manage()
         return out
@@ -2701,10 +2703,67 @@ def test_an_entry_needs_a_narrow_market_that_has_not_run_away(fast_rig, monkeypa
     order = api.orders[t.order_id]["payload"]
     # the limit sits 0.2 % above the offer seen (100.05), not at the 101.47 the price before the news would allow
     assert (order["limit_price"], order["qty"], order["extended_hours"]) == ("100.25", "99", True)
-    assert (t.entry_price, t.stop_price, t.target_price) == (100.05, 98.55, 103.05)
+    # the stop sits beyond the spread seen: 1.5 % + 0.1 % below the fill
+    assert (t.entry_price, t.stop_price, t.target_price) == (100.05, 98.45, 103.05)
+    assert t.meta["stop_beyond_spread_pct"] == 0.1
     assert t.meta["market"] == {"how": "probe", "bid": 99.95, "ask": 100.05, "spread_pct": 0.1, "moved_pct": 1.061,
                                 "seconds": t.meta["market"]["seconds"]}
     assert await_none(api.position("S1")) is None and await_none(api.position("S5")) is None and not events("error")
+
+
+def test_out_of_hours_a_wide_spread_is_traded_with_the_stop_beyond_it_and_the_same_size(fast_rig, monkeypatch):
+    """Approved by Josh on 1.12.2026: before the open and after the close bid and offer may be up to 3 %
+    apart. The stop then counts from the far side of the spread; the size of the position stays."""
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    fast = make(FakeModel("claude-opus-5-5", "up"), cfg=FAST_V2)       # the price before the news was 99.00
+    api.move(100.0, spread=2.0)                                         # bid 99.00, offer 101.00: 2 % apart
+    api.quote_age_s = 30
+
+    async def go():
+        await fast.on_article(article())
+        await ex.manage()
+    asyncio.run(go())
+    assert not events("fast_rejected") and not events("error")
+    probe = events("fast_probe")[0]
+    assert (probe["ok"], probe["bid"], probe["ask"], probe["spread_pct"]) == (True, 99.0, 101.0, 2.0)
+    t = next(iter(ex.trades.values()))
+    order = api.orders[t.order_id]["payload"]
+    # as large as with a narrow spread: 10,000 $ at the limit of 101.20, not cut down for the wider stop
+    assert (order["limit_price"], order["qty"]) == ("101.2", "98")
+    # stop 1.5 % + the 2 % of the spread below the fill (about 97.47, below the bid of 99.00 by the usual 1.5 %); target as before
+    assert t.entry_price == 101.0 and t.stop_price == round(101.0 * (1 - (1.5 + 2.0) / 100), 2) and 97.4 < t.stop_price < 97.5
+    assert t.target_price == 104.03 and t.meta["stop_beyond_spread_pct"] == 2.0 and t.meta["market"]["spread_pct"] == 2.0
+    # (1.5 % below the fill alone would be 99.49: above the bid, and the first trade there would take the stop out)
+    assert t.stop_price < api.bid
+
+
+def test_during_the_session_the_spread_limit_stays_narrow(tmp_path, monkeypatch):
+    """The wider spread is for the hours outside the session only: there a stock with 2 % between bid and offer is left alone."""
+    from bot.fast import FastStrategy
+
+    async def no_sleep(_): return None
+    monkeypatch.setattr(ex_mod.asyncio, "sleep", no_sleep)
+    api, sess, j = RegBroker(), FakeSession(), Journal(tmp_path)
+    api.bid, api.ask = 99.0, 101.0
+
+    class Uni(FakeUniverse):
+        async def asset(self, s): return {"symbol": s}
+        async def name(self, s): return "Acme Corp"
+        async def is_fund(self, s): return False
+
+    class Stats:
+        async def get(self, syms):
+            return {s: {"price": 100.0, "dollar_volume": 5e7, "daily_range_pct": 2.5, "size": "mid-sized"} for s in syms}
+
+    ex = Executor(api, FAST_V2, j, sess, Uni(), root=tmp_path)
+    fast = FastStrategy(api, FAST_V2, j, sess, Uni(), ex, FakeModel("claude-opus-5-5", "up"), stats=Stats())
+    sess.since, sess.mins = 60, 200
+    asyncio.run(fast.on_article({"id": "businesswire:1", "headline": "ACME to be acquired", "summary": "", "source": "businesswire",
+                                 "symbols": ["ACME"], "url": "",
+                                 "created_at": iso(datetime.now(timezone.utc) - timedelta(seconds=45))}))
+    rows = list(j.recent_events(1))
+    assert [r["reason"] for r in rows if r["kind"] == "fast_rejected"] == ["spread"] and not ex.trades
 
 
 def test_a_feed_quote_that_is_fresh_and_narrow_saves_the_probe(fast_rig, monkeypatch):
@@ -2766,10 +2825,10 @@ def test_during_the_session_the_immediate_entry_looks_first_and_leaves_stop_and_
                 "symbols": [sym], "url": "", "created_at": iso(datetime.now(timezone.utc) - timedelta(seconds=45))}
 
     async def go():
-        sess.since = 3
-        await fast.on_article(art(1, "EARLY"))                          # the first five minutes are left alone
-        sess.since, sess.mins = 300, 25
-        await fast.on_article(art(2, "LATE"))                           # and the last half hour
+        sess.since = 1
+        await fast.on_article(art(1, "EARLY"))                          # the first two minutes are left alone
+        sess.since, sess.mins = 300, 12
+        await fast.on_article(art(2, "LATE"))                           # and the last quarter of an hour
         sess.since, sess.mins = 60, 200
         await fast.on_article(art(3, "ACME"))
         await ex.manage()

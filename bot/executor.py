@@ -163,6 +163,7 @@ class Trade:
     # Entries made without a live price feed: the limit starts from a price before the news, and
     # stop and target are set from the price the order was really filled at.
     stop_pct: float = 0       # distance of the stop from the fill, in percent
+    stop_extra_pct: float = 0  # ... plus this much: the spread seen before the entry, which the stop has to clear
     target_pct: float = 0     # distance of the target from the fill, in percent
     ref_price: float = 0      # price before the news
     max_adverse_pct: float = 0  # filled this far on the wrong side of ref_price: close at once
@@ -465,16 +466,21 @@ class Executor:
         dirn = 1 if side == "long" else -1
         price = float(sig["price"])
         from_fill = bool(sig.get("stop_pct"))
+        phase = self.session.phase()
+        soft = phase in ("pre", "post")      # outside regular hours the broker takes no stop and no bracket
+        # Out of hours the bot watches the stop on the price the broker values the position at. Bought at
+        # the offer, a position is valued near the bid at once: with a wide spread the stop has to sit
+        # that much further away, or the first trade at the bid takes it out (stop_extra_pct, the spread
+        # seen before the entry). Size and risk are still worked out from stop_pct alone.
+        extra = float(sig.get("stop_extra_pct") or 0) if from_fill and soft else 0.0
         # Size and risk are worked out for the worst case: filled exactly at the limit.
         basis = float(sig.get("limit_price") or price) if from_fill else price
         # Stop and target count from the fill. During the session they go to the broker with the
         # order, before there is a fill: then from the price the market was seen at (expected_fill),
         # which is where the order will be filled, not from the limit a little beyond it.
         near = float(sig.get("expected_fill") or basis)
-        stop = near * (1 - dirn * sig["stop_pct"] / 100) if from_fill else float(sig["stop"])
+        stop = near * (1 - dirn * (sig["stop_pct"] + extra) / 100) if from_fill else float(sig["stop"])
         base = dict(strategy=strategy, symbol=symbol, side=side, price=price)
-        phase = self.session.phase()
-        soft = phase in ("pre", "post")      # outside regular hours the broker takes no stop and no bracket
 
         def reject(reason, **kw):
             self.journal.event("rejected", stage="risk", reason=reason, **base, **kw)
@@ -535,7 +541,7 @@ class Executor:
             max_hold_min=sig.get("max_hold_min") or 0, meta=sig.get("meta") or {},
             style="soft" if soft else "bracket", phase=phase or "",
             entry_timeout_s=sig.get("entry_timeout_s") or 0,
-            stop_pct=sig.get("stop_pct") or 0, target_pct=sig.get("target_pct") or 0,
+            stop_pct=sig.get("stop_pct") or 0, target_pct=sig.get("target_pct") or 0, stop_extra_pct=extra,
             ref_price=sig.get("ref_price") or 0, max_adverse_pct=sig.get("max_adverse_pct") or 0,
         )
         self.trades[tid] = t
@@ -624,7 +630,7 @@ class Executor:
                 t.entry_time = iso(parse_ts(o["filled_at"])) if o.get("filled_at") else iso(now())
                 t.last_price_at = iso(now())
                 if t.stop_pct:
-                    t.stop_price = round(t.entry_price * (1 - t.dirn * t.stop_pct / 100), 2)
+                    t.stop_price = round(t.entry_price * (1 - t.dirn * (t.stop_pct + t.stop_extra_pct) / 100), 2)
                     t.target_price = round(t.entry_price * (1 + t.dirn * t.target_pct / 100), 2)
                 moved = (t.entry_price - t.ref_price) / t.ref_price * 100 * t.dirn if t.ref_price else 0.0
                 self.save()
@@ -864,7 +870,8 @@ class Executor:
     async def _record(self, t: Trade, exit_price: float, reason: str, when=None):
         exit_time = parse_ts(when) if when else now()
         pnl = (exit_price - t.entry_price) * t.qty * t.dirn
-        risk = (t.entry_price * t.stop_pct / 100 if t.stop_pct else abs(t.signal_price - t.stop_price)) * t.qty
+        # what the trade stood to lose down to its stop, the spread it had to clear included
+        risk = (t.entry_price * (t.stop_pct + t.stop_extra_pct) / 100 if t.stop_pct else abs(t.signal_price - t.stop_price)) * t.qty
         row = {
             "id": t.id, "strategy": t.strategy, "symbol": t.symbol, "side": t.side, "qty": t.qty,
             "signal_price": t.signal_price, "entry_price": t.entry_price, "exit_price": exit_price,

@@ -1,6 +1,6 @@
 # Trading-Bot (Alpaca Paper-Trading)
 
-Stand: 2026-11-30. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
+Stand: 2026-12-01. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
 Positionen im **Paper-Konto** testen. Schwerpunkt seit dem 24.11.2026 (Entscheidung Josh): Meldungen
 OHNE Quartalszahlen (Übernahmen, Verträge, Kapitalerhöhungen, Personalien), sofort nach der Meldung,
 vor, in und nach der Handelszeit. Abgeschaltet, der Code bleibt im Repo: der Ausbruch aus der
@@ -99,20 +99,30 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
 
 **Was läuft**
 - Der Sofort-Einstieg `bot/fast.py` in allen drei Sitzungen: vor Börsenbeginn (10:00 bis 15:20 Uhr
-  deutscher Zeit), in der Handelszeit (ab 5 Minuten nach Beginn bis 30 Minuten vor Schluss) und nach
+  deutscher Zeit), in der Handelszeit (ab 2 Minuten nach Beginn bis 15 Minuten vor Schluss; bis 1.12.2026: 5 und 30) und nach
   Börsenschluss (22:00 bis 1:45 Uhr). Bewertet wird mit dem Modell aus `[llm]`, mit vollem Text und, wenn
   die Firma gerade berichtet, mit den Erwartungen von Finnhub.
 - **Blick auf den Markt vor jedem Einstieg** (`[fast.look]`): Geld- und Briefkurs kommen aus der
   Kursquelle, wenn sie beide zeigt, höchstens 10 Sekunden alt und höchstens 0,5 % auseinander. Sonst die
   Probe: 1 Aktie in Richtung der Bewertung kaufen (oder leer verkaufen) und sofort zurückhandeln; das
   Paper-Konto führt zum echten Brief- und Geldkurs aus. Kommt der Rückweg mit 0,5 % Abstand nicht zustande,
-  geht die Aktie mit einem Limit weit durch den Markt zurück (kein Einstieg, aber die Spanne ist gemessen). Einstieg nur bei einer Spanne bis 0,5 %, wenn der
+  geht die Aktie mit einem Limit weit durch den Markt zurück (kein Einstieg, aber die Spanne ist gemessen). Einstieg nur bei einer Spanne bis 0,5 % in der Handelszeit
+  und bis 3 % vor und nach der Börse (`max_spread_pct_extended`, seit 1.12.2026; vorher überall 0,5 %), wenn der
   Kurs höchstens 0,5 % gegen die Bewertung gelaufen ist und nicht weiter als die halbe erwartete Bewegung.
   Limit 0,2 % über dem gesehenen Briefkurs, höchstens das Limit der ersten Fassung (Kurs vor der Meldung
   plus halbe erwartete Bewegung).
 - Vor und nach der Börse zählen Stop und Ziel ab dem Ausführungskurs und der Bot überwacht sie am Kurs,
   mit dem der Broker die Position bewertet. In der Handelszeit liegen Stop und Ziel als Orders beim Broker,
   gerechnet ab dem gesehenen Brief- oder Geldkurs.
+- **Lockerung vom 1.12.2026 (Freigabe Josh, „damit endlich Trades zustande kommen“):** Vom 24.11. bis 1.12. gab es
+  15 Kandidaten und einen Einstieg; 21 von 22 Kandidaten seit dem 19.11. lagen vor oder nach der Börse, wo die
+  Spanne meist 1 bis 3 % beträgt. Deshalb: (1) vor und nach der Börse Einstieg bis 3 % Spanne, Positionsgröße
+  unverändert; (2) dort liegt der Stop um die gesehene Spanne weiter weg (`[fast.look] stop_beyond_spread`): Er
+  zählt ab dem Geldkurs, beim Leerverkauf ab dem Briefkurs, damit ihn nicht der erste Handel am anderen Rand
+  der Spanne auslöst. Die Positionsgröße rechnet weiter mit dem Stop-Abstand ohne die Spanne, das Risiko je
+  Trade ist also um die Spanne höher (bei 10.000 $ und 3 % um bis zu 300 $); (3) Zeitfenster der Handelszeit
+  2 und 15 Minuten statt 5 und 30. Erwartung laut Nachrechnung: mehr Trades, von denen die meisten ungefähr die
+  Spanne verlieren (`memory/strategy.md`, „Lockerung vom 1.12.2026“). Nach zwei Wochen auswerten.
 - **Alles handelt sofort, nichts wird erst gemessen** (Entscheidung Josh 24.11.2026, „ist ja Paper-Trading“).
 - **Zu alt für den Handel, trotzdem bewertet** (Freigabe Josh 30.11.2026, Vorschlag 4 im Rückblick W48): Kommt
   eine Meldung älter als 300 Sekunden an (Business Wire im Median nach 334), wird sie bis zu einem Alter von
@@ -154,8 +164,9 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
 - Rest des Dossiers: erwartete Bewegung aus Optionspreisen, frühere Prognose der Firma, und der
   Zahlenvergleich im Code statt durch die KI.
 - Zweiter Weg zu den SEC-Meldungen (die Liste gab am 19.11. einen Tag lang keine Antwort).
-- Ein offener Punkt für Josh aus der Prüfung des Umbaus (`memory/strategy.md`, „Offener Punkt für Josh“):
-  Der engste Stop (0,45 %) liegt innerhalb der erlaubten Spanne (0,5 %). Der zweite Punkt (Business Wire kommt
+- Offener Punkt aus der Prüfung des Umbaus (`memory/strategy.md`, „Offener Punkt für Josh“): In der Handelszeit
+  liegt der engste Stop (0,45 %) innerhalb der erlaubten Spanne (0,5 %). Für die Zeit vor und nach der Börse ist
+  das seit 1.12. entschieden (Stop hinter der Spanne). Der zweite Punkt (Business Wire kommt
   meist später an als das Höchstalter von 300 Sekunden) ist seit 30.11. entschieden: Das Höchstalter für den
   Handel bleibt, ältere Meldungen werden nur bewertet.
 - Interactive Brokers als Datenquelle (Kurse 4,50 $, Benzinga-Meldungen 35 $ im Monat): erst, wenn Josh
@@ -208,7 +219,7 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
   (`fast_rejected`: `too_old` = die Bewertung lag erst nach dem Höchstalter vor, mit `late` war die Meldung
   schon beim Eintreffen zu alt; `no_reference`, `max_open_strategy`, `entry_refused`, `not_shortable` = der
   Broker lässt die Aktie nicht leer verkaufen; `source_off` = Quelle
-  wird nur bewertet, nicht gehandelt (seit 24.11. keine mehr); `session_window` = erste 5 oder letzte 30 Minuten der Handelszeit;
+  wird nur bewertet, nicht gehandelt (seit 24.11. keine mehr); `session_window` = erste 2 oder letzte 15 Minuten der Handelszeit (bis 1.12.: 5 und 30);
   `session` = Sitzung endete während der Bewertung; `stray_share` = von einer Probe ist in dieser Aktie
   etwas liegen geblieben, siehe `error` mit `where: probe_leftover`;
   aus dem Blick auf den Markt, mit `how` = `feed` oder `probe` und den gesehenen Kursen: `spread`,
@@ -228,7 +239,8 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
   `signal_price` ist dort der Kurs vor der Meldung, `slippage_pct` also, wie weit der Kurs bis zur
   Ausführung schon gelaufen war. Trades des Sofort-Einstiegs in der Handelszeit tragen `style: bracket`
   und `phase: regular`. `meta.market` nennt, was der Bot vor dem Einstieg vom Markt sah (`how`, `bid`,
-  `ask`, `spread_pct`, `moved_pct` = Lauf seit vor der Meldung in Richtung der Bewertung). Die Proben
+  `ask`, `spread_pct`, `moved_pct` = Lauf seit vor der Meldung in Richtung der Bewertung), `meta.stop_beyond_spread_pct`, um wie viel
+  der Stop wegen der gesehenen Spanne weiter weg liegt (nur vor und nach der Börse, seit 1.12.). Die Proben
   stehen nicht in `trades.jsonl`; sie kosten je die Spanne auf 1 Aktie und stecken im Depotwert. Ausstiegsgründe: `target`, `stop`, `time`, `session_end`,
   `moved_against` (schon der Ausführungskurs zeigte, dass der Markt gegen die Bewertung gelaufen
   war), `blind` (eine Minute ohne Kursänderung und ohne Kurs aus der Kursquelle), `recheck`, `external`.

@@ -108,12 +108,16 @@ class FastStrategy:
         return since is not None and left is not None \
             and since >= self.cfg["regular_start_after_open_min"] and left >= self.cfg["regular_no_entry_before_close_min"]
 
-    async def look_at_market(self, sym, dirn, ref, chase, old_limit, look) -> dict:
+    async def look_at_market(self, sym, dirn, ref, chase, old_limit, look, max_spread=None) -> dict:
         """Bid and offer right now, and whether they allow an entry.
+
+        max_spread: how far apart bid and offer may be for an entry (default: look["max_spread_pct"]).
+        Before the open and after the close it is wider (look["max_spread_pct_extended"]).
 
         Returns {"ok": True, "how", "bid", "ask", "spread_pct", "moved_pct", "limit", "seconds"} or
         {"ok": False, "reason", ...} with reason spread, moved_against, too_far, probe_no_fill or probe_error.
         """
+        max_spread = look["max_spread_pct"] if max_spread is None else max_spread
         try:
             q = await self.executor.quote(sym)
         except Exception:           # the feed is only the shortcut
@@ -123,8 +127,9 @@ class FastStrategy:
         if fresh and (q["ask"] - q["bid"]) / ((q["ask"] + q["bid"]) / 2) * 100 <= look["max_spread_pct"]:
             bid, ask, how, took = q["bid"], q["ask"], "feed", 0.0
         else:
-            p = await self.executor.probe(sym, "long" if dirn > 0 else "short", old_limit,
-                                          wait_s=look["probe_wait_s"], back_pct=look["probe_back_pct"])
+            # the way back may be as far from the first fill as the spread an entry may have
+            p = await self.executor.probe(sym, "long" if dirn > 0 else "short", old_limit, wait_s=look["probe_wait_s"],
+                                          back_pct=max(look["probe_back_pct"], max_spread))
             if not p["ok"]:
                 return {**p, "how": "probe"}        # with bid, offer and spread if the probe found both sides
             bid, ask, how, took = p["bid"], p["ask"], "probe", p["seconds"]
@@ -134,7 +139,7 @@ class FastStrategy:
         moved = (price - ref) / ref * 100 * dirn               # how far the price has run in the rating's direction
         seen = {"how": how, "bid": bid, "ask": ask, "spread_pct": round(spread, 3), "moved_pct": round(moved, 3),
                 "seconds": took}
-        if spread > look["max_spread_pct"]:
+        if spread > max_spread:
             return {"ok": False, "reason": "spread", **seen}
         if moved < -look["max_against_pct"]:
             return {"ok": False, "reason": "moved_against", **seen}
@@ -285,19 +290,26 @@ class FastStrategy:
         chase = cfg["expected_move_pct"][str(v["impact"])] * cfg["chase_frac"]
         limit, seen, expected = ref * (1 + dirn * chase / 100), None, None
         look = cfg.get("look") or {}
+        soft = phase in ("pre", "post")
         if look.get("enabled"):
-            seen = await self.look_at_market(sym, dirn, ref, chase, limit, look)
+            # Before the open and after the close the spread may be wider (approved by Josh on 1.12.2026).
+            max_spread = look.get("max_spread_pct_extended", look["max_spread_pct"]) if soft else look["max_spread_pct"]
+            seen = await self.look_at_market(sym, dirn, ref, chase, limit, look, max_spread)
             if not seen.pop("ok"):
                 return reject(seen.pop("reason"), ref_price=ref, **seen)
             limit = seen.pop("limit")
             expected = seen["ask"] if dirn > 0 else seen["bid"]     # where the order will be filled
         stop_pct, target_r, _ = trade_plan(v["impact"], vol_factor(st, self.news_cfg), [], ref, self.news_cfg)
         wide_stop = min(stop_pct * cfg["stop_mult"], self.news_cfg["stop_cap_pct"])
+        # Out of hours the stop counts from the far side of the spread seen (from the bid for a long):
+        # a position bought at the offer is valued near the bid at once, and a stop inside the spread
+        # would go off with the first trade there. The size of the position stays as it was.
+        beyond = round(seen["spread_pct"], 3) if seen and soft and look.get("stop_beyond_spread") else 0.0
         head = art.get("headline", "")
         entered = await self.executor.enter({
             "strategy": "fast", "symbol": sym, "side": "long" if dirn > 0 else "short",
             "price": ref, "limit_price": limit, "expected_fill": expected,
-            "stop_pct": wide_stop, "target_pct": stop_pct * target_r,
+            "stop_pct": wide_stop, "target_pct": stop_pct * target_r, "stop_extra_pct": beyond,
             "ref_price": ref, "max_adverse_pct": chase,
             "max_hold_min": cfg["max_hold_min"][phase], "extended": True,
             "risk_pct": cfg["risk_pct"], "max_open": cfg["max_open"], "entry_timeout_s": cfg["entry_timeout_s"],
@@ -307,7 +319,7 @@ class FastStrategy:
                 "model": res["model"], "published": iso(published), "news_to_order_s": round(rated_age, 1),
                 "ref_price": ref, "ref_age_min": ref_age_min, "chase_pct": chase, "size": st["size"],
                 "with_text": with_text, "with_expectations": with_expectations,
-                **({"market": seen} if seen else {}),
+                **({"market": seen} if seen else {}), **({"stop_beyond_spread_pct": beyond} if beyond else {}),
             },
         })
         if entered:

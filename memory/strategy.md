@@ -663,7 +663,8 @@ oft genug trifft, ist offen (bis 24.11.: 26 Bewertungen mit Richtung, 10 davon g
 Wochenstatistik trennt nach Pressemitteilung und SEC-Meldung und nach Art der Meldung. Maßstab aus der dritten Auswertung: Vor und nach der Börse muss die Richtung in etwa
 zwei von drei Fällen stimmen, in der Handelszeit in jedem zweiten.
 
-**Offener Punkt für Josh (nicht umgesetzt, wäre eine neue Regel):** Der engste Stop liegt bei 0,45 % (kleine
+**Offener Punkt für Josh (für die Zeit vor und nach der Börse am 1.12.2026 entschieden: Stop hinter der Spanne,
+siehe „Lockerung vom 1.12.2026“; in der Handelszeit weiter offen):** Der engste Stop liegt bei 0,45 % (kleine
 Wirkung, ruhige Aktie), die erlaubte Spanne bei 0,5 %. In diesem Fall liegt der Stop innerhalb der Spanne und
 kann sofort auslösen. Bei mittlerer Schwankung sind es 0,75 % (Wirkung 1) und 1,5 % (Wirkung 2). Vorschlag:
 kein Einstieg, wenn die gesehene Spanne größer ist als der halbe Abstand zum Stop. Zweitens: Business Wire
@@ -740,6 +741,56 @@ Handel bleibt. Es sind zwei Wochen, 16 Fälle bei Business Wire, und die Richtun
 Bewertung der KI unter den späten Meldungen solche findet, die weiterlaufen, zeigt ab jetzt die Wochenstatistik
 (Abschnitt „Sofort-Einstieg“, Zeile „war nach 5 Minuten noch etwas zu holen?“), sobald 30 späte Bewertungen
 mit Richtung vorliegen.
+
+## Lockerung vom 1.12.2026: weitere Spanne vor und nach der Börse, Stop hinter der Spanne, kürzere Sperrfenster
+
+**Anlass.** Josh am 1.12.: „Warum wird nie getradet? Die Analysen scheinen doch ziemlich gut zu sein.“ Seit dem
+Start der zweiten Fassung am 24.11. gab es 15 Kandidaten und einen Einstieg (Dell). Gründe bei den anderen 14:
+sechsmal Probe nicht ausgeführt, viermal Spanne, zweimal Zeitfenster, einmal Kurs unter 5 $, einmal nicht leer
+verkaufbar. 21 von 22 Kandidaten seit dem 19.11. lagen vor oder nach der Börse. Dort war die Spanne bei 8 von 10
+gemessenen Kandidaten größer als 0,5 % (Kinetik 1,2 %, Lindblad 1,3 %, Kohl's 2,3 %, Applied Optoelectronics
+2,6 %, MongoDB 2,8 %, Centuri 2,9 %, Core Natural 3,2 %, Phathom 10 %).
+
+**Was die Analysen wert sind, wenn der Bot handeln kann.** Von 57 Bewertungen mit Richtung (19. bis 27.11.) lag
+der Kurs nach fünf Minuten 26-mal auf der vorhergesagten Seite, 10-mal auf der falschen, 21-mal unverändert; bei
+den 11 Kandidaten 11-mal richtig. Gemessen ab dem Kurs VOR der Meldung sind das zusammen +72,8 Prozentpunkte
+(Kandidaten +59,6). Ab dem Moment, in dem die Bewertung vorlag (Median 84 Sekunden nach der Meldung), blieben
+bis Minute 5 zusammen +8,6 Punkte und bis Minute 15 +15,0 (Kandidaten: +4,0 und +8,0, im Schnitt +0,36 und
++0,73 je Kandidat). Das ist weniger als die übliche Spanne vor und nach der Börse.
+
+**Was die blockierten Kandidaten gebracht hätten** (Einstieg trotz Spanne im Moment der Bewertung, Ausstieg am
+Zeitlimit, letzter Kurs, volle Spanne abgezogen): Jaguar Health +7,3 % (Spanne 0,08 %, blockiert durch das
+Fenster vor Börsenschluss), Kinetik +0,1 % (1,2 %, Lücke zwischen den Sitzungen), Lindblad −2,3 %, Centuri
+−2,9 %, Phathom −3,1 % (10 % Spanne), Kohl's −10,4 % (war schon 12,6 % gelaufen). Die Regeln haben also meist
+Verluste verhindert; der eine klare Gewinner scheiterte an einem Zeitfenster.
+
+**Entscheidung Josh (1.12.2026).** Trotzdem lockern, damit Trades zustande kommen und Stop, Ziel und Ausstieg
+am Konto laufen:
+
+| Baustein | bisher | neu | Wo |
+|---|---|---|---|
+| Spanne vor und nach der Börse | höchstens 0,5 % | höchstens 3 % | `[fast.look] max_spread_pct_extended` |
+| Spanne in der Handelszeit | höchstens 0,5 % | unverändert | `[fast.look] max_spread_pct` |
+| Stop vor und nach der Börse | ab dem Ausführungskurs | um die gesehene Spanne weiter weg: ab dem Geldkurs, beim Leerverkauf ab dem Briefkurs | `[fast.look] stop_beyond_spread`, `Trade.stop_extra_pct` |
+| Positionsgröße | höchstens 10.000 $ (kleine Firmen 5.000 $), Risiko 0,25 % bis zum Stop | unverändert, gerechnet mit dem Stop-Abstand OHNE die Spanne | `bot/executor.py` |
+| Zeitfenster der Handelszeit | ab 5 Minuten nach Beginn, bis 30 Minuten vor Schluss | ab 2 Minuten, bis 15 Minuten | `[fast] regular_start_after_open_min`, `regular_no_entry_before_close_min` |
+
+Josh hatte zur Wahl: Stop hinter die Spanne, Einstieg nur bei Spanne kleiner als der Stop-Abstand, oder Stops
+unverändert. Ohne die Stop-Regel läge der Stop (je nach Aktie 0,5 bis 4 %) bei 3 % Spanne oft innerhalb der
+Spanne: Der Broker bewertet eine zum Briefkurs gekaufte Position sofort nahe am Geldkurs, der erste Handel dort
+würde den Stop auslösen.
+
+**Was das heißt.** Das Risiko je Trade ist vor und nach der Börse um die Spanne höher als die 0,25 % des Depots:
+bei 10.000 $ und 3 % Spanne bis zu 300 $ mehr, bei einem Stop von 4 % also bis zu rund 700 $ statt 400 $. Das
+Kursziel bleibt ab dem Ausführungskurs. Unverändert bleiben die Schwellen der KI, „nicht hinterherlaufen“
+(halbe erwartete Bewegung), „nicht gegen die Bewertung“ (0,5 %), eine Position zur Zeit, die Tagesverlust-Grenze
+von 2 % und die Grenze von 5 $.
+
+**Erwartung.** Nach der Rechnung oben zwei bis drei Trades mehr pro Woche, von denen die meisten ungefähr die
+Spanne verlieren (130 bis 300 $ je Trade bei 10.000 $); einzelne laufen weiter (Applied Optoelectronics war mit
+2,6 % Spanne der einzige Gewinner bisher). Der Wert liegt darin, dass Stop, Ziel-Order und Ausstieg am echten
+Konto laufen und dass es echte Ergebnisse nach Spanne gibt. Nach zwei Wochen (15.12.) auswerten: Ergebnis der
+Trades mit `meta.stop_beyond_spread_pct` über und unter 0,5 % getrennt.
 
 ## Bekannte Schwächen des Tests
 
@@ -859,3 +910,7 @@ mit Richtung vorliegen.
   weiter, siehe „Nach 300 Sekunden“.
 - 2026-11-30 (Entscheidung Josh): Nur Opus bewertet. Das Mitbewerten durch Haiku und Sonnet beim
   Sofort-Einstieg ist abgeschaltet (`[fast] shadows = false`); der Modellvergleich endet damit.
+- 2026-12-01 (Freigabe Josh, aktiv ab dem nächsten Neustart): Lockerung, damit Trades zustande kommen. Vor und
+  nach der Börse Einstieg bis 3 % Spanne (bisher 0,5 %), Positionsgröße unverändert; der Stop liegt dort um die
+  gesehene Spanne weiter weg (zählt ab dem Geldkurs). In der Handelszeit Sperrfenster 2 und 15 Minuten statt
+  5 und 30. Einzelheiten und Erwartung im Abschnitt „Lockerung vom 1.12.2026“.

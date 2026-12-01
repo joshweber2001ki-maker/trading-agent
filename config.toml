@@ -49,8 +49,9 @@ guard_stale_s               = 180   # der Wächter schließt offene Positionen, 
 # Sofort-Einstieg läuft auch in der Handelszeit. Schwerpunkt sind Meldungen ohne Quartalszahlen.
 enabled            = true
 sessions           = ["pre", "regular", "post"]
-regular_start_after_open_min      = 5    # in der Handelszeit: kein Einstieg in den ersten Minuten ...
-regular_no_entry_before_close_min = 30   # ... und kurz vor Schluss (wie die alte Regel)
+regular_start_after_open_min      = 2    # in der Handelszeit: kein Einstieg in den ersten Minuten ...
+regular_no_entry_before_close_min = 15   # ... und kurz vor Schluss. Bis 1.12.2026: 5 und 30 (Freigabe Josh 1.12.2026:
+                                         # Fenster lockern; 10 Minuten vor Schluss stellt der Bot ohnehin alles glatt)
 shadows            = false    # true = die Modelle aus [llm] shadow bewerten jede Meldung mit (fast_shadow), ohne Einfluss
                               # auf den Handel. Aus seit 30.11.2026 (Entscheidung Josh: nur Opus bewertet, der Vergleich
                               # mit Haiku und Sonnet ist beendet)
@@ -92,7 +93,13 @@ post    = 10
 # In der Handelszeit zählen Stop und Ziel ab dem so gesehenen Kurs und gehen mit der Order zum Broker.
 enabled          = true
 quote_fresh_s    = 10     # so alt darf der Kurs der Kursquelle höchstens sein
-max_spread_pct   = 0.5    # Einstieg nur, wenn Geld- und Briefkurs höchstens so weit auseinanderliegen
+max_spread_pct   = 0.5    # Einstieg nur, wenn Geld- und Briefkurs höchstens so weit auseinanderliegen (Handelszeit)
+max_spread_pct_extended = 3.0   # dasselbe vor und nach der Börse. Bis 1.12.2026 galten auch dort 0,5 %; damit kam in sechs
+                          # Handelstagen ein Einstieg aus 15 Kandidaten zustande (Freigabe Josh 1.12.2026)
+stop_beyond_spread = true # vor und nach der Börse zählt der Stop ab der anderen Seite der gesehenen Spanne (beim Kauf ab
+                          # dem Geldkurs): Der Broker bewertet die Position sofort nahe am Geldkurs, ein Stop innerhalb der
+                          # Spanne würde beim ersten Handel dort auslösen. Die Positionsgröße bleibt, das Risiko je Trade
+                          # steigt um die Spanne (Entscheidung Josh 1.12.2026)
 max_against_pct  = 0.5    # ... und der Kurs seit vor der Meldung höchstens so weit GEGEN die Bewertung gelaufen ist
 limit_offset_pct = 0.2    # Limit der Order: so weit über dem Briefkurs (beim Leerverkauf unter dem Geldkurs),
                           # höchstens das Limit der ersten Fassung
