@@ -780,8 +780,9 @@ unverändert. Ohne die Stop-Regel läge der Stop (je nach Aktie 0,5 bis 4 %) bei
 Spanne: Der Broker bewertet eine zum Briefkurs gekaufte Position sofort nahe am Geldkurs, der erste Handel dort
 würde den Stop auslösen.
 
-**Was das heißt.** Das Risiko je Trade ist vor und nach der Börse um die Spanne höher als die 0,25 % des Depots:
-bei 10.000 $ und 3 % Spanne bis zu 300 $ mehr, bei einem Stop von 4 % also bis zu rund 700 $ statt 400 $. Das
+**Was das heißt.** Bisher standen bis zum Stop höchstens 0,25 % des Depots im Feuer (rund 255 $; bei weitem Stop
+wird die Position dafür kleiner als 10.000 $). Vor und nach der Börse kommt jetzt die Spanne auf die Position
+dazu, bei 10.000 $ und 3 % Spanne bis zu 300 $: zusammen bis etwa 550 $ je Trade. Das
 Kursziel bleibt ab dem Ausführungskurs. Unverändert bleiben die Schwellen der KI, „nicht hinterherlaufen“
 (halbe erwartete Bewegung), „nicht gegen die Bewertung“ (0,5 %), eine Position zur Zeit, die Tagesverlust-Grenze
 von 2 % und die Grenze von 5 $.
