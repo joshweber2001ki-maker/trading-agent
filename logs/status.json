@@ -1,5 +1,5 @@
 {
- "t": "2026-12-02T11:06:08Z",
+ "t": "2026-12-02T12:06:15Z",
  "version": "87c454644495f967abcb3bf18b6a083e20107eef",
  "day": "2026-12-02",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 7,
+ "llm_calls_today": 28,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 198,
+  "received": 216,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 7417,
-  "items": 973,
-  "matched": 207,
+  "polls": 8920,
+  "items": 1065,
+  "matched": 230,
   "errors": 0
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 4451,
-   "items": 293,
-   "matched": 64,
+   "polls": 5354,
+   "items": 352,
+   "matched": 79,
    "errors": 0
   },
   "businesswire": {
-   "polls": 2966,
-   "items": 680,
-   "matched": 143,
+   "polls": 3566,
+   "items": 713,
+   "matched": 151,
    "errors": 0
   },
   "finnhub": {
@@ -43,41 +43,44 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 695,
-   "items": 99,
-   "matched": 8,
+   "messages": 885,
+   "items": 169,
+   "matched": 20,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 0,
-  "filings": 0,
-  "matched": 0,
-  "errors": 0,
-  "handed_on": 0
+  "polls": 883,
+  "filings": 36,
+  "matched": 20,
+  "errors": 103,
+  "handed_on": 11,
+  "looks": 300,
+  "median_s": 0.23,
+  "p90_s": 3.39
  },
  "fast": {
-  "received": 10,
-  "rated": 7,
-  "candidates": 0,
-  "entered": 0,
-  "late": 3
+  "received": 36,
+  "rated": 28,
+  "candidates": 2,
+  "entered": 1,
+  "late": 9
  },
  "fast_enabled": true,
  "expectations": 170,
  "estimates": {
-  "asked": 0,
-  "with_estimates": 0,
+  "asked": 2,
+  "with_estimates": 2,
   "errors": 0,
-  "kept": 57,
-  "asked_today": 16
+  "kept": 59,
+  "asked_today": 18
  },
  "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
  "open_trades": [],
- "trades_today": 0,
+ "trades_today": 1,
  "errors_today": 0,
  "flattened": false,
  "phase": "pre",
