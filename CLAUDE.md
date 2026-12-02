@@ -1,6 +1,6 @@
 # Trading-Bot (Alpaca Paper-Trading)
 
-Stand: 2026-12-01. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
+Stand: 2026-12-02. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
 Positionen im **Paper-Konto** testen. Schwerpunkt seit dem 24.11.2026 (Entscheidung Josh): Meldungen
 OHNE Quartalszahlen (Übernahmen, Verträge, Kapitalerhöhungen, Personalien), sofort nach der Meldung,
 vor, in und nach der Handelszeit. Abgeschaltet, der Code bleibt im Repo: der Ausbruch aus der
@@ -107,7 +107,8 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   Probe: 1 Aktie in Richtung der Bewertung kaufen (oder leer verkaufen) und sofort zurückhandeln; das
   Paper-Konto führt zum echten Brief- und Geldkurs aus. Kommt der Rückweg mit 0,5 % Abstand nicht zustande,
   geht die Aktie mit einem Limit weit durch den Markt zurück (kein Einstieg, aber die Spanne ist gemessen). Einstieg nur bei einer Spanne bis 0,5 % in der Handelszeit
-  und bis 3 % vor und nach der Börse (`max_spread_pct_extended`, seit 1.12.2026; vorher überall 0,5 %), wenn der
+  und vor und nach der Börse je nach Wirkungs-Stufe bis 0,5 % (mittel), 1,5 % (groß) oder 3 % (sehr groß)
+  (`[fast.look.max_spread_pct_extended]`, seit 2.12.2026; am 1.12. 3 % für alle, davor überall 0,5 %), wenn der
   Kurs höchstens 0,5 % gegen die Bewertung gelaufen ist und nicht weiter als die halbe erwartete Bewegung.
   Limit 0,2 % über dem gesehenen Briefkurs, höchstens das Limit der ersten Fassung (Kurs vor der Meldung
   plus halbe erwartete Bewegung).
@@ -123,6 +124,12 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   Trade ist also um die Spanne höher (bei 10.000 $ und 3 % um bis zu 300 $); (3) Zeitfenster der Handelszeit
   2 und 15 Minuten statt 5 und 30. Erwartung laut Nachrechnung: mehr Trades, von denen die meisten ungefähr die
   Spanne verlieren (`memory/strategy.md`, „Lockerung vom 1.12.2026“). Nach zwei Wochen auswerten.
+- **Nachbesserung vom 2.12.2026 (Freigabe Josh)** nach dem ersten Trade mit weiter Spanne (Vistra, Wirkung „mittel“,
+  Spanne 1,1 %, nach 61 Sekunden „blind“ geschlossen, −98,80 $): (1) Die erlaubte Spanne vor und nach der Börse
+  richtet sich nach der Wirkungs-Stufe: 0,5 % bei „mittel“, 1,5 % bei „groß“, 3 % bei „sehr groß“, also höchstens
+  rund 30 % der erwarteten Bewegung. (2) Der Ausstieg „blind“ kommt erst nach fünf Minuten ohne Kursänderung statt
+  nach einer (`[extended] blind_exit_s = 300`): Zwei von vier Trades endeten so und verloren genau die Spanne, weil
+  die Aktie in dieser Minute nicht gehandelt wurde.
 - **Alles handelt sofort, nichts wird erst gemessen** (Entscheidung Josh 24.11.2026, „ist ja Paper-Trading“).
 - **Zu alt für den Handel, trotzdem bewertet** (Freigabe Josh 30.11.2026, Vorschlag 4 im Rückblick W48): Kommt
   eine Meldung älter als 300 Sekunden an (Business Wire im Median nach 334), wird sie bis zu einem Alter von
@@ -243,7 +250,7 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
   der Stop wegen der gesehenen Spanne weiter weg liegt (nur vor und nach der Börse, seit 1.12.). Die Proben
   stehen nicht in `trades.jsonl`; sie kosten je die Spanne auf 1 Aktie und stecken im Depotwert. Ausstiegsgründe: `target`, `stop`, `time`, `session_end`,
   `moved_against` (schon der Ausführungskurs zeigte, dass der Markt gegen die Bewertung gelaufen
-  war), `blind` (eine Minute ohne Kursänderung und ohne Kurs aus der Kursquelle), `recheck`, `external`.
+  war), `blind` (fünf Minuten, bis 2.12.2026 eine Minute, ohne Kursänderung und ohne Kurs aus der Kursquelle), `recheck`, `external`.
   Mit `[extended]` zählt der Tagesabschluss ab dem Depotwert zu Beginn des New Yorker Tages
   (`basis: day_start`) und wird erst nach der Abendsitzung geschrieben.
 - Ein Ausstiegsgrund, der auf `_unconfirmed` endet, heißt: Der Bot konnte den Ausstiegskurs nicht

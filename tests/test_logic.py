@@ -1642,11 +1642,14 @@ def test_trading_runs_with_the_values_josh_approved_on_19_and_24_november():
     assert fast["max_notional"] == 10000 and fast["max_notional_small"] == 5000 and fast["max_open"] == 1
     # 24.11.: the immediate entry also during the session, with a look at bid and offer before every entry
     assert fast["max_hold_min"] == {"pre": 15, "regular": 15, "post": 10} and fast["sessions"] == ["pre", "regular", "post"]
-    # 1.12.: wider windows during the session; out of hours a spread of up to 3 %, with the stop beyond it
+    # 1.12.: wider windows during the session; out of hours a wider spread, with the stop beyond it.
+    # 2.12.: that spread by the size of the move the rating expects, and five minutes before a quiet position is given up
     assert (fast["regular_start_after_open_min"], fast["regular_no_entry_before_close_min"]) == (2, 15)
-    assert fast["look"] == {"enabled": True, "quote_fresh_s": 10, "max_spread_pct": 0.5, "max_spread_pct_extended": 3.0,
+    assert fast["look"] == {"enabled": True, "quote_fresh_s": 10, "max_spread_pct": 0.5,
+                            "max_spread_pct_extended": {"1": 0.5, "2": 1.5, "3": 3.0},
                             "stop_beyond_spread": True, "max_against_pct": 0.5,
                             "limit_offset_pct": 0.2, "probe_wait_s": 3, "probe_back_pct": 0.5}
+    assert ext["blind_exit_s"] == 300
     # the old rule with price confirmation and Alpaca's news stream are off; the model is still the one Josh chose
     assert CFG["news"]["enabled"] is False and CFG["news"]["stream"] is False and CFG["orb"]["enabled"] is False
     assert CFG["llm"]["model"] == "claude-opus-5-5"
@@ -1923,6 +1926,7 @@ def test_an_exit_that_does_not_fill_goes_further_through_the_market(ext_rig):
 
 def test_the_position_is_judged_by_the_brokers_own_price_and_closed_when_nothing_is_seen_for_a_minute(ext_rig):
     api, sess, ex, tmp, clock, events = ext_rig
+    ex.ext = {**ex.ext, "blind_exit_s": 60}                  # the rule itself, with a minute (config.toml: five since 2.12.2026)
 
     async def go():
         assert await ex.enter(dict(FAST))
@@ -2716,8 +2720,43 @@ def test_out_of_hours_a_wide_spread_is_traded_with_the_stop_beyond_it_and_the_sa
     apart. The stop then counts from the far side of the spread; the size of the position stays."""
     api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
     monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
-    fast = make(FakeModel("claude-opus-5-5", "up"), cfg=FAST_V2)       # the price before the news was 99.00
-    api.move(100.0, spread=2.0)                                         # bid 99.00, offer 101.00: 2 % apart
+    model = FakeModel("claude-opus-5-5", "up")
+    fast = make(model, cfg=FAST_V2)                                     # the price before the news was 99.00
+    api.quote_age_s = 30
+
+    async def go():
+        # How wide the spread may be goes by the move the rating expects (2.12.2026): a small move is eaten up by it.
+        model.impact = 1
+        api.move(99.4, spread=0.8)                                      # "medium" news, 0.8 % apart: more than its 0.5 %
+        await fast.on_article(article(1, sym="SMALL"))
+        model.impact = 2
+        api.move(100.0, spread=2.0)                                     # "large" news, 2 % apart: more than its 1.5 %
+        await fast.on_article(article(2, sym="WIDE"))
+        assert not ex.trades
+        api.move(100.0, spread=1.4)                                     # bid 99.30, offer 100.70: 1.4 % apart
+        await fast.on_article(article(3))
+        await ex.manage()
+    asyncio.run(go())
+    assert [(e["symbol"], e["reason"]) for e in events("fast_rejected")] == [("SMALL", "spread"), ("WIDE", "spread")]
+    assert not events("error")
+    probe = events("fast_probe")[-1]
+    assert (probe["ok"], probe["bid"], probe["ask"], probe["spread_pct"]) == (True, 99.3, 100.7, 1.4)
+    t = next(iter(ex.trades.values()))
+    order = api.orders[t.order_id]["payload"]
+    # as large as with a narrow spread: 10,000 $ at the limit of 100.90, not cut down for the wider stop
+    assert (order["limit_price"], order["qty"]) == ("100.9", "99")
+    # stop 1.5 % + the 1.4 % of the spread below the fill (97.78, below the bid of 99.30 by the usual 1.5 %); target as before
+    assert t.entry_price == 100.7 and t.stop_price == round(100.7 * (1 - (1.5 + 1.4) / 100), 2) == 97.78
+    assert t.target_price == 103.72 and t.meta["stop_beyond_spread_pct"] == 1.4 and t.meta["market"]["spread_pct"] == 1.4
+    # (1.5 % below the fill alone would be 99.19: hardly below the bid, and a trade there would take the stop out)
+    assert t.stop_price < api.bid
+
+
+def test_out_of_hours_very_large_news_may_have_a_spread_of_up_to_three_percent(fast_rig, monkeypatch):
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    fast = make(FakeModel("claude-opus-5-5", "up", impact=3), cfg=FAST_V2)
+    api.move(100.5, spread=2.5)                                         # bid 99.25, offer 101.75: 2.5 % apart
     api.quote_age_s = 30
 
     async def go():
@@ -2725,17 +2764,8 @@ def test_out_of_hours_a_wide_spread_is_traded_with_the_stop_beyond_it_and_the_sa
         await ex.manage()
     asyncio.run(go())
     assert not events("fast_rejected") and not events("error")
-    probe = events("fast_probe")[0]
-    assert (probe["ok"], probe["bid"], probe["ask"], probe["spread_pct"]) == (True, 99.0, 101.0, 2.0)
     t = next(iter(ex.trades.values()))
-    order = api.orders[t.order_id]["payload"]
-    # as large as with a narrow spread: 10,000 $ at the limit of 101.20, not cut down for the wider stop
-    assert (order["limit_price"], order["qty"]) == ("101.2", "98")
-    # stop 1.5 % + the 2 % of the spread below the fill (about 97.47, below the bid of 99.00 by the usual 1.5 %); target as before
-    assert t.entry_price == 101.0 and t.stop_price == round(101.0 * (1 - (1.5 + 2.0) / 100), 2) and 97.4 < t.stop_price < 97.5
-    assert t.target_price == 104.03 and t.meta["stop_beyond_spread_pct"] == 2.0 and t.meta["market"]["spread_pct"] == 2.0
-    # (1.5 % below the fill alone would be 99.49: above the bid, and the first trade there would take the stop out)
-    assert t.stop_price < api.bid
+    assert t.entry_price == 101.75 and t.meta["stop_beyond_spread_pct"] == 2.488 and t.stop_price < api.bid
 
 
 def test_during_the_session_the_spread_limit_stays_narrow(tmp_path, monkeypatch):

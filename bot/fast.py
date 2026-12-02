@@ -292,8 +292,14 @@ class FastStrategy:
         look = cfg.get("look") or {}
         soft = phase in ("pre", "post")
         if look.get("enabled"):
-            # Before the open and after the close the spread may be wider (approved by Josh on 1.12.2026).
-            max_spread = look.get("max_spread_pct_extended", look["max_spread_pct"]) if soft else look["max_spread_pct"]
+            # Before the open and after the close the spread may be wider, the more so the bigger the move
+            # the rating expects: a small move is eaten up by a wide spread (approved by Josh on 1. and 2.12.2026).
+            max_spread = look["max_spread_pct"]
+            wider = look.get("max_spread_pct_extended") if soft else None
+            if isinstance(wider, dict):
+                max_spread = wider.get(str(v["impact"]), max_spread)
+            elif wider is not None:
+                max_spread = wider
             seen = await self.look_at_market(sym, dirn, ref, chase, limit, look, max_spread)
             if not seen.pop("ok"):
                 return reject(seen.pop("reason"), ref_price=ref, **seen)

@@ -793,6 +793,23 @@ Spanne verlieren (130 bis 300 $ je Trade bei 10.000 $); einzelne laufen weiter (
 Konto laufen und dass es echte Ergebnisse nach Spanne gibt. Nach zwei Wochen (15.12.) auswerten: Ergebnis der
 Trades mit `meta.stop_beyond_spread_pct` über und unter 0,5 % getrennt.
 
+**Nachbesserung vom 2.12.2026 (Freigabe Josh).** Der erste Trade mit weiter Spanne am 2.12. um 13:01 Uhr: Vistra
+nach einer Pressemitteilung über einen Stromvertrag, Bewertung „steigt“, Wirkung „mittel“. Probe: 128,56 gegen
+130,00 $, Spanne 1,1 %. Kauf von 76 Aktien zu 130,00 $, Stop 126,97 $, Ziel 132,11 $. Nach 61 Sekunden Ausstieg
+„blind“ zu 128,70 $ (28 Abfragen, 1 Kursänderung), −98,80 $, also die Spanne. Zwei Lehren, beide umgesetzt:
+
+- **Spanne nach Wirkung.** Bei „mittel“ sind 1 bis 3 % Bewegung erwartet; mit 1,1 % Spanne hätte der Geldkurs um
+  2,8 % steigen müssen, um das Ziel zu erreichen. Die erlaubte Spanne vor und nach der Börse ist deshalb
+  gestaffelt (`[fast.look.max_spread_pct_extended]`): 0,5 % bei „mittel“, 1,5 % bei „groß“, 3 % bei „sehr groß“,
+  höchstens rund 30 % der erwarteten Bewegung. Von den bisher gemessenen Kandidaten kämen damit durch: Lindblad
+  (sehr groß, 1,3 %) und Applied Optoelectronics (sehr groß, 2,6 %); nicht mehr Vistra (mittel, 1,1 %), Centuri,
+  MongoDB und Core Natural (groß, 2,8 bis 3,2 %). Das sind weniger Trades als mit 3 % für alle.
+- **„Blind“ erst nach fünf Minuten.** `[extended] blind_exit_s` 300 statt 60. Bei SharkNinja (23.11.) und Vistra
+  schloss der Bot nach einer Minute ohne Kursänderung und zahlte die Spanne, bevor die Meldung wirken konnte;
+  vor und nach der Börse wird eine Aktie oft eine Minute lang nicht gehandelt. Risiko: Geld- und Briefkurs können
+  sich bis zu fünf Minuten ungesehen verschieben. Stop, Zeitlimit (10 und 15 Minuten) und Sitzungsende gelten
+  weiter, und der Wächter schließt, wenn der Bot drei Minuten kein Lebenszeichen gibt.
+
 ## Bekannte Schwächen des Tests
 
 - **Papertrading füllt Orders zu günstig aus.** Echte Kursrutscher bei Nachrichten bildet
@@ -915,3 +932,6 @@ Trades mit `meta.stop_beyond_spread_pct` über und unter 0,5 % getrennt.
   nach der Börse Einstieg bis 3 % Spanne (bisher 0,5 %), Positionsgröße unverändert; der Stop liegt dort um die
   gesehene Spanne weiter weg (zählt ab dem Geldkurs). In der Handelszeit Sperrfenster 2 und 15 Minuten statt
   5 und 30. Einzelheiten und Erwartung im Abschnitt „Lockerung vom 1.12.2026“.
+- 2026-12-02 (Freigabe Josh, aktiv ab dem nächsten Neustart): Nachbesserung der Lockerung. Erlaubte Spanne vor
+  und nach der Börse nach Wirkungs-Stufe (0,5 / 1,5 / 3 %) statt 3 % für alle; Ausstieg „blind“ nach fünf
+  Minuten statt nach einer. Anlass war der Trade in Vistra (−98,80 $), siehe „Lockerung vom 1.12.2026“.

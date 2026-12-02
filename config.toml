@@ -30,8 +30,11 @@ poll_s                      = 2     # Prüfintervall, solange eine solche Positi
 flatten_before_end_min_pre  = 10    # vorbörslich alles glatt bis 9:20 Uhr New Yorker Zeit (15:20 Uhr deutscher Zeit)
 flatten_before_end_min_post = 15    # nachbörslich alles glatt bis 19:45 Uhr (1:45 Uhr deutscher Zeit)
 no_entry_before_flatten_min = 10    # so lange davor keine neuen Einstiege mehr
-blind_exit_s                = 60    # bewegt sich der Kurs der Position so lange nicht und zeigt auch die Kursquelle nichts:
+blind_exit_s                = 300   # bewegt sich der Kurs der Position so lange nicht und zeigt auch die Kursquelle nichts:
                                     # Position schließen (ein Stop, der nichts sieht, schützt nicht)
+                                    # Bis 2.12.2026: 60. Zwei von vier Trades (SharkNinja, Vistra) endeten so nach einer
+                                    # Minute und verloren genau die Spanne, weil die Aktie in der Minute nicht gehandelt
+                                    # wurde (Freigabe Josh 2.12.2026)
 trade_fresh_s               = 10    # die Kursquelle zählt dabei, wenn ihr letzter Handel höchstens so alt ist ...
 max_mark_spread_pct         = 0.6   # ... oder Geld- und Briefkurs höchstens so weit auseinanderliegen
 exit_limit_offset_pct       = 0.5   # Ausstiegs-Limit so weit durch den Markt (beim Verkauf unter dem Geldkurs)
@@ -94,8 +97,6 @@ post    = 10
 enabled          = true
 quote_fresh_s    = 10     # so alt darf der Kurs der Kursquelle höchstens sein
 max_spread_pct   = 0.5    # Einstieg nur, wenn Geld- und Briefkurs höchstens so weit auseinanderliegen (Handelszeit)
-max_spread_pct_extended = 3.0   # dasselbe vor und nach der Börse. Bis 1.12.2026 galten auch dort 0,5 %; damit kam in sechs
-                          # Handelstagen ein Einstieg aus 15 Kandidaten zustande (Freigabe Josh 1.12.2026)
 stop_beyond_spread = true # vor und nach der Börse zählt der Stop ab der anderen Seite der gesehenen Spanne (beim Kauf ab
                           # dem Geldkurs): Der Broker bewertet die Position sofort nahe am Geldkurs, ein Stop innerhalb der
                           # Spanne würde beim ersten Handel dort auslösen. Die Positionsgröße bleibt, das Risiko je Trade
@@ -104,8 +105,18 @@ max_against_pct  = 0.5    # ... und der Kurs seit vor der Meldung höchstens so 
 limit_offset_pct = 0.2    # Limit der Order: so weit über dem Briefkurs (beim Leerverkauf unter dem Geldkurs),
                           # höchstens das Limit der ersten Fassung
 probe_wait_s     = 3      # je Schritt der Probe höchstens so lange warten
-probe_back_pct   = 0.5    # das Zurückhandeln der Probe darf höchstens so viel schlechter sein; klappt das nicht,
-                          # ist die Spanne zu weit, und die eine Aktie geht mit einem Limit weit durch den Markt zurück
+probe_back_pct   = 0.5    # das Zurückhandeln der Probe darf höchstens so viel schlechter sein (vor und nach der Börse: so
+                          # viel wie die dort erlaubte Spanne); klappt das nicht, ist die Spanne zu weit, und die eine
+                          # Aktie geht mit einem Limit weit durch den Markt zurück
+
+[fast.look.max_spread_pct_extended]
+# Erlaubte Spanne vor und nach der Börse, je Wirkungs-Stufe der KI. Bis 1.12.2026 galten auch dort 0,5 % für alle
+# (ein Einstieg aus 15 Kandidaten), am 1.12. 3 % für alle. Der erste Trade damit (Vistra, Wirkung "mittel", Spanne
+# 1,1 %) zeigte: Bei kleiner erwarteter Bewegung frisst die Spanne sie auf. Deshalb gestaffelt, höchstens rund
+# 30 % der erwarteten Bewegung (Freigabe Josh 2.12.2026).
+1 = 0.5   # mittel: 2 % erwartet
+2 = 1.5   # groß: 5 % erwartet
+3 = 3.0   # sehr groß: 10 % erwartet
 
 [news]
 # Alte Regel mit Kursbestätigung. Abgeschaltet am 24.11.2026 (Entscheidung Josh): Pressemitteilungen
