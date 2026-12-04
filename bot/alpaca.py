@@ -154,10 +154,11 @@ class Alpaca:
         d = await self._req("GET", f"{DATA}/v2/stocks/{symbol}/bars", params=params)
         return (d or {}).get("bars") or []
 
-    async def bars_multi(self, symbols, timeframe, start, end, feed=None):
+    async def bars_multi(self, symbols, timeframe, start, end, feed=None, adjustment=None):
         """Bars for many symbols in one request (paged). Returns {symbol: [bars]}.
 
         feed="sip" (the whole market) also works on the free plan as long as `end` is in the past.
+        adjustment="split" gives prices that can be compared across a stock split.
         """
         out, tok = {}, None
         if not symbols:
@@ -165,6 +166,8 @@ class Alpaca:
         while True:
             params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": start, "end": end,
                       "feed": feed or self.feed, "limit": 10000}
+            if adjustment:
+                params["adjustment"] = adjustment
             if tok:
                 params["page_token"] = tok
             d = await self._req("GET", f"{DATA}/v2/stocks/bars", params=params) or {}

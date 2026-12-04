@@ -9,6 +9,7 @@ import time
 import websockets
 
 from .alpaca import Alpaca
+from .about import About
 from .alphavantage import Estimates
 from .common import DATA, ET, ROOT, Journal, env, load_config, log, now, spawn
 from .edgar import Edgar
@@ -83,10 +84,15 @@ class Bot:
         # What analysts expect of the coming quarters and years (Alpha Vantage, 25 requests a day).
         self.estimates = Estimates(env("ALPHAVANTAGE_API_KEY", ""), self.cfg.get("alphavantage"), self.journal,
                                    path=DATA / "state" / "estimates.json")
+        # What the model is told about the stock itself (size of the company, how the stock has done, what
+        # the price did before the announcement), and how the whole market is moving, for the rule that
+        # keeps the bot from buying into a dive. Finnhub: 25 of the 60 calls a minute the key allows.
+        self.about = About(self.api, self.cfg.get("about"), Finnhub(env("FINNHUB_API_KEY", ""), max_per_min=25),
+                           self.journal, market_cfg=self.cfg["fast"].get("market"))
         self.fast = FastStrategy(
             self.api, self.cfg, self.journal, self.session, self.universe, self.executor, self.llm,
             stats=self.news.stock_stats, expectations=self.expectations, fetch_text=self.wires.fetch_text,
-            shadows=self.shadows, estimates=self.estimates,
+            shadows=self.shadows, estimates=self.estimates, about=self.about,
         )
         # Filings with the SEC: every one is logged (measurement); a fresh one is also read and rated.
         self.edgar = Edgar(self.cfg["edgar"], env("SEC_CONTACT", ""), self.universe, self.journal,
@@ -273,6 +279,7 @@ class Bot:
             "fast": self.fast.stats, "fast_enabled": bool(self.cfg["fast"]["enabled"]),
             "expectations": len(self.expectations.rows),
             "estimates": {**self.estimates.stats, "kept": len(self.estimates.cache), "asked_today": self.estimates.used},
+            "about": self.about.stats,
             "orb_stage": self.orb.stage, "orb_pool": len(self.orb.pool), "orb_watching": sorted(self.orb.ranges),
             "open_trades": [
                 {"symbol": t.symbol, "strategy": t.strategy, "side": t.side, "qty": t.qty, "status": t.status}
@@ -310,6 +317,7 @@ class Bot:
         self.executor.start_day(self.day)
         self.news.reset_day()
         self.fast.reset_day()
+        self.about.reset_day()
         self.orb.reset_day()
         self.wires.reset_day()
         self.fh_news.reset_day()

@@ -1,6 +1,7 @@
 """Logic tests with a simulated broker. Run: python -m pytest tests -q"""
 import asyncio
 import json
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -3505,3 +3506,195 @@ def test_the_companies_that_report_next_are_asked_for_ahead_the_most_traded_firs
     b.expectations, b.universe, b.news, b.cfg = Exp(), Uni(), News(), CFG
     # yesterday's report is over; too small, too cheap or not tradable is left out; today before tomorrow
     assert asyncio.run(b.reporting_next()) == ["BIG", "MID", "NEXT"]
+
+
+# ---------------------------------------------------------------- what the model is told about the stock (4.12.2026)
+
+def daily_bars(closes, high=None, high_at=5):
+    start = datetime(2025, 11, 1, 5, tzinfo=timezone.utc)
+    return [{"t": iso(start + timedelta(days=i)), "c": c, "h": high if high and i == high_at else c * 1.01, "l": c * 0.99, "v": 1e6}
+            for i, c in enumerate(closes)]
+
+
+def test_trend_size_and_the_lines_the_model_reads():
+    from bot.about import company_size, describe, trend
+    closes = [50.0] * 238 + [40.0] * 16 + [44.0] * 5 + [46.2]                             # 260 days, last close 46.20
+    t = trend(daily_bars(closes, high=60.0))                                              # 60 $ on day 6: more than a year ago
+    assert (t["close"], t["chg_5d"], t["chg_1m"], t["off_high"]) == (46.2, 5.0, 15.5, -8.5)
+    # the high of the LAST year counts (252 trading days); too few days say nothing about a year
+    assert trend(daily_bars(closes, high=60.0, high_at=10))["off_high"] == -23.0
+    assert trend(daily_bars([50.0] * 5)) == {"close": 50.0, "close_day": "2025-11-05"}
+    assert trend([]) == {} and "off_high" not in trend(daily_bars([50.0] * 100))
+    # Finnhub: market value in millions; sales from sales per share and the number of shares
+    us = company_size({"marketCapitalization": 4300.4, "shareOutstanding": 140.0, "currency": "USD", "country": "US"},
+                      {"metric": {"revenuePerShareTTM": 17.5}})
+    assert us == {"market_cap_m": 4300, "revenue_m": 2450}
+    abroad = company_size({"marketCapitalization": 9000, "shareOutstanding": 500, "currency": "USD", "country": "CN"},
+                          {"metric": {"revenuePerShareTTM": 120.0}})
+    assert abroad == {"market_cap_m": 9000}                               # its sales would be in yuan
+    # without the profile neither currency nor country is known: nothing is said; nor in another currency
+    assert company_size(None, None) == {} and company_size({}, {"metric": {"revenueTTM": 800}}) == {}
+    assert company_size({"marketCapitalization": 9000, "currency": "CAD", "country": "CA"}, None) == {}
+    assert company_size({"currency": "USD", "country": "US"}, {"metric": {"revenueTTM": 800}}) == {"revenue_m": 800}
+    text = describe({**us, **t, "last": 48.51, "last_age_min": 17.2, "since_close": 5.0, "last_hour": 4.2})
+    assert text == ("About the stock: market value about $4.3bn; sales of the last twelve months about $2.5bn; "
+                    "last close $46.20 on 2026-07-18; +5.0 % over 5 trading days; +15.5 % over a month; "
+                    "8.5 % below its 52-week high.\n"
+                    "Before this announcement the stock last traded at $48.51 (17 minutes before now): +5.0 % against "
+                    "that close, +4.2 % within the hour before that trade.")
+    assert describe({}) is None and describe({"market_cap_m": 250}) == "About the stock: market value about $250m."
+
+
+def test_about_a_stock_from_free_data_and_nothing_breaks_when_a_source_is_down():
+    from bot.about import About
+
+    class Data:
+        feed, asked = "iex", []
+        async def bars_multi(self, syms, tf, start, end, feed=None, adjustment=None):
+            assert (feed, adjustment) == ("sip", "split") and (datetime.now(timezone.utc) - parse_ts(end)).total_seconds() > 15 * 60
+            self.asked.append(("daily", syms[0]))
+            return {syms[0]: daily_bars([100.0] * 259 + [100.0])}
+        async def last_bar(self, sym, start, end, feed="sip"):
+            self.asked.append(("bar", sym, feed))
+            hour_before = (parse_ts(end) - parse_ts(start)).total_seconds() == 3 * 3600
+            return {"t": iso(parse_ts(end) - timedelta(minutes=1)), "c": 104.0 if hour_before else 109.2}
+
+    class Fh:
+        available = True
+        async def get(self, path, **kw):
+            if "metric" in path:
+                raise RuntimeError("503")
+            return {"marketCapitalization": 2100, "shareOutstanding": 21.0, "currency": "USD", "country": "US"}
+
+    class J:
+        rows = []
+        def event(self, kind, **kw): self.rows.append((kind, kw))
+
+    async def go():
+        api, j = Data(), J()
+        about = About(api, {"enabled": True, "max_per_min": 5}, Fh(), j)
+        published = datetime.now(timezone.utc) - timedelta(seconds=40)
+        text, facts = await about.stock("ACME", published, "pre")
+        # the key figures did not answer: the market value is there, the sales are not
+        assert facts["market_cap_m"] == 2100 and "revenue_m" not in facts
+        assert (facts["close"], facts["since_close"], facts["last_hour"]) == (100.0, 9.2, 5.0) and 16 <= facts["last_age_min"] <= 18
+        assert "market value about $2.1bn" in text and "+9.2 % against that close, +5.0 % within the hour" in text
+        assert j.rows[0][0] == "about_sample" and j.rows[0][1]["symbol"] == "ACME"
+        # the second time the daily bars are kept; the prices before the news are asked again
+        api.asked.clear()
+        await about.stock("ACME", published, "pre")
+        assert api.asked == [("bar", "ACME", "sip"), ("bar", "ACME", "sip")]
+        # busy (five of its own price requests a minute at most here): the extras step back, the rating goes on
+        text, facts = await about.stock("ACME", published, "pre")
+        assert "since_close" not in facts and facts["market_cap_m"] == 2100 and about.stats["busy"] == 1
+        # switched off, or everything down: nothing, and no error
+        assert await About(api, {"enabled": False}).stock("ACME", published, "pre") == (None, None)
+
+        # one source hangs (Finnhub lets the bot wait when it is asked too often): the rest is still told
+        class Slow(Fh):
+            async def get(self, path, **kw): await asyncio.sleep(5)
+        t0 = time.monotonic()
+        text, facts = await About(Data(), {"enabled": True, "timeout_s": 0.2}, Slow()).stock("ACME", published, "pre")
+        assert time.monotonic() - t0 < 0.5 and "market_cap_m" not in facts and facts["since_close"] == 9.2
+
+        class Down:
+            async def bars_multi(self, *a, **kw): raise RuntimeError("down")
+            async def last_bar(self, *a, **kw): raise RuntimeError("down")
+        assert await About(Down(), {"enabled": True}).stock("ACME", published, "pre") == (None, None)
+        # the whole market: 30 minutes, a quarter of an hour old before the open, live during the session
+        class Spy:
+            feed, feeds = "iex", []
+            async def last_bar(self, sym, start, end, feed="sip"):
+                self.feeds.append(feed)
+                old = (datetime.now(timezone.utc) - parse_ts(end)).total_seconds() > 40 * 60
+                return {"t": iso(parse_ts(end) - timedelta(minutes=1)), "c": 600.0 if old else 592.8}
+        spy = Spy()
+        m = About(spy, {}, market_cfg={"enabled": True, "symbol": "SPY", "window_min": 30})
+        move = await m.market("pre")
+        assert (move["symbol"], move["pct"], move["minutes"]) == ("SPY", -1.2, 30) and 16 <= move["age_min"] <= 18
+        assert spy.feeds == ["sip", "sip"] and await m.market("pre") == move and len(spy.feeds) == 2     # kept for half a minute
+        assert await About(spy, {}, market_cfg={"enabled": False}).market("pre") is None
+    asyncio.run(go())
+
+
+class FakeAbout:
+    enabled, timeout_s = True, 0.05
+
+    def __init__(self, move=None, hang=False):
+        self.move, self.hang, self.asked = move, hang, []
+
+    async def stock(self, sym, published, phase):
+        self.asked.append((sym, phase))
+        if self.hang:
+            await asyncio.Event().wait()                    # never answers
+        return "About the stock: market value about $2.1bn.", {"market_cap_m": 2100}
+
+    async def market(self, phase):
+        return self.move
+
+
+def test_the_model_is_told_about_the_stock_and_the_rating_never_waits_for_it(fast_rig, monkeypatch):
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    model = FakeModel("claude-opus-5-5", "none")
+    about = FakeAbout()
+    fast = make(model, about=about)
+
+    async def go():
+        await fast.on_article(article(1))
+        about.hang = True                                    # the sources do not answer: rated all the same, without
+        await fast.on_article(article(2, sym="BETA"))
+    asyncio.run(go())
+    assert model.asked[0]["context"].endswith("About the stock: market value about $2.1bn.") and model.asked[1]["context"] is None
+    rated = events("fast_rated")
+    assert rated[0]["about"] == {"market_cap_m": 2100} and "about" not in rated[1] and not events("error")
+    assert about.asked == [("ACME", "pre"), ("BETA", "pre")]
+
+
+def test_no_bet_on_a_rising_stock_while_the_whole_market_is_falling_fast(fast_rig, monkeypatch):
+    """Josh, 4.12.2026: the market changes nothing, except that the bot does not buy into a dive."""
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    assert CFG["fast"]["market"] == {"enabled": True, "symbol": "SPY", "window_min": 30, "max_drop_pct": 1.0}
+    dive = {"symbol": "SPY", "pct": -1.2, "minutes": 30, "age_min": 16.5}
+    about, model = FakeAbout(move=dive), FakeModel("claude-opus-5-5", "up")
+    fast = make(model, about=about)
+
+    async def go():
+        await fast.on_article(article(1))                    # good news, but the market has lost 1.2 % in half an hour
+        assert not ex.trades and not api.orders              # not even a probe
+        model.direction = "down"
+        api.move(98.0)
+        await fast.on_article(article(2, sym="BETA"))        # bad news in a falling market: that is not what the rule is for
+        t = next(iter(ex.trades.values()))
+        assert t.side == "short" and t.meta["whole_market"] == dive
+        await ex.manage()
+    asyncio.run(go())
+    rej = events("fast_rejected")
+    assert [(e["symbol"], e["reason"], e["market"]["pct"]) for e in rej] == [("ACME", "market_falling", -1.2)]
+
+
+@pytest.mark.parametrize("move", [{"symbol": "SPY", "pct": -0.9, "minutes": 30, "age_min": 16.5}, None])
+def test_a_weak_market_or_no_market_data_changes_nothing(fast_rig, monkeypatch, move):
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    fast = make(FakeModel("claude-opus-5-5", "up"), about=FakeAbout(move=move))
+
+    async def go():
+        await fast.on_article(article(1))
+        await ex.manage()
+    asyncio.run(go())
+    t = next(iter(ex.trades.values()))
+    assert t.side == "long" and t.meta.get("whole_market") == move and not events("fast_rejected")
+
+
+def test_the_market_rule_can_be_switched_off(fast_rig, monkeypatch):
+    api, sess, ex, tmp, clock, events, make, article, fast_mod = fast_rig
+    monkeypatch.setattr(fast_mod, "now", lambda: clock["t"])
+    fast = make(FakeModel("claude-opus-5-5", "up"), about=FakeAbout(move={"symbol": "SPY", "pct": -3.0, "minutes": 30, "age_min": 0.5}))
+    fast.cfg = {**fast.cfg, "market": {**fast.cfg["market"], "enabled": False}}
+
+    async def go():
+        await fast.on_article(article(1))
+    asyncio.run(go())
+    assert len(ex.trades) == 1 and not events("fast_rejected")

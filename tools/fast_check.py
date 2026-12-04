@@ -6,7 +6,9 @@ Run on the server:  bash deploy/run-tool.sh tools/fast_check.py [COUNT]        p
 
 Takes the newest releases from PR Newswire (or the newest 8-K filings without quarterly results)
 that belong to a tradable stock and runs each through the steps the bot takes: full text, what
-analysts expect, the rating, the price from before the announcement, and the order it WOULD send.
+analysts expect, what the model is told about the stock (size of the company, how the stock has
+done, what the price did before the announcement), the rating, the price from before the
+announcement, the move of the whole market, and the order it WOULD send.
 This shows whether every step works against the real services. The ratings cost a few cents.
 
 The look at the market before the entry (bid and offer, if need be by trading one share there and
@@ -21,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from bot.about import About  # noqa: E402
 from bot.alpaca import Alpaca  # noqa: E402
 from bot.common import Journal, env, load_config, now, parse_ts  # noqa: E402
 from bot.edgar import Edgar  # noqa: E402
@@ -91,6 +94,12 @@ async def main(count, sec=False):
         print(f"{len(arts)} zugeordnete Pressemitteilungen in den Feeds, geprüft werden die {len(newest)} neuesten. "
               f"Finnhub nennt {await expectations.refresh(force=True)} Firmen mit Bericht gestern bis morgen.")
     llm, stats = Classifier(env("ANTHROPIC_API_KEY", ""), cfg["llm"]), StockStats(api)
+    about = About(api, cfg.get("about"), Finnhub(env("FINNHUB_API_KEY", ""), max_per_min=25), journal,
+                  market_cfg=cfg["fast"].get("market"))
+    market = await about.market("post")
+    print("Gesamtmarkt: " + (f"{market['symbol']} {market['pct']:+.2f} % in {market['minutes']} Minuten "
+                             f"(Kurs {market['age_min']:.0f} min alt); kein Kauf ab −{cfg['fast']['market']['max_drop_pct']} %"
+                             if market else "keine Angabe (Regel aus oder kein Kurs): ändert nichts"))
     for art in newest:
         sym, published = art["symbols"][0], parse_ts(art["created_at"])
         print(f"\n{sym}  {art['created_at']}  (vor {(now() - published).total_seconds() / 60:.0f} min)  {art['headline'][:90]}")
@@ -105,9 +114,13 @@ async def main(count, sec=False):
         else:
             text = await wires.fetch_text(art["url"])
             print(f"  Text der Meldung: {len(text)} Zeichen" + (f"  «{text[:110]}…»" if text else "  (nicht abrufbar, es bleibt der Anriss)"))
+        t0 = time.monotonic()
+        told, _ = await about.stock(sym, published, "post")
+        print(f"  Über die Aktie erfährt die KI ({time.monotonic() - t0:.1f} s): "
+              + (told.replace("\n", "\n    ") if told else "nichts (keine Daten in der Zeit)"))
         dry = NoOrders()
         fast = FastStrategy(api, cfg, journal, AfterHours(), universe, dry, llm, stats=stats,
-                            expectations=expectations, fetch_text=wires.fetch_text)
+                            expectations=expectations, fetch_text=wires.fetch_text, about=about)
         ref, ref_age = await fast.reference_price(sym, published)
         print("  Kurs vor der Meldung: " + (f"{ref:.2f} (vor {ref_age:.0f} min)" if ref else "keiner gefunden"))
         t0 = time.monotonic()

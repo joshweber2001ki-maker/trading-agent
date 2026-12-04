@@ -810,6 +810,53 @@ nach einer Pressemitteilung über einen Stromvertrag, Bewertung „steigt“, Wi
   sich bis zu fünf Minuten ungesehen verschieben. Stop, Zeitlimit (10 und 15 Minuten) und Sitzungsende gelten
   weiter, und der Wächter schließt, wenn der Bot drei Minuten kein Lebenszeichen gibt.
 
+## Mehr Vorwissen für die KI, Schutz vor dem Sturzflug (Freigabe Josh 4.12.2026)
+
+**Anlass.** Von der Aktie kannte die KI bisher Namen, Größenklasse, Tagesumsatz, übliche Tagesschwankung und
+Kurs. Sie wusste nicht, was die Firma wert ist, wie die Aktie zuletzt gelaufen war und ob sich der Kurs schon vor
+der Meldung bewegt hatte. Am 30.11. kamen drei Pflichtmitteilungen an, als der Kurs schon 5 bis 10 % gelaufen
+war (GEO +9,2 %, PHAT +4,6 %, ZBIO −10,4 %); eine Übernahme zu 41 $ wurde als „sehr groß“ bewertet, als die Aktie
+schon bei 40,60 $ stand.
+
+**Was die KI zusätzlich bekommt** (`bot/about.py`, `[about]`), als Zeilen im Vorwissen:
+1. Kurs vor der Meldung: der letzte Kurs, sein Abstand zum letzten Schlusskurs und zum Kurs eine Stunde davor.
+2. Größe der Firma: Börsenwert und Umsatz der letzten zwölf Monate (Finnhub, kostenloses Konto). Den Umsatz nur
+   bei US-Firmen, die in Dollar berichten; bei ausländischen stünde er in fremder Währung.
+3. Verlauf der Aktie: über 5 Handelstage, über einen Monat, Abstand zum höchsten Kurs der letzten 52 Wochen.
+
+Dazu zwei Sätze in der Anweisung an die KI (`bot/llm.py`): Ist der Kurs schon vor der Meldung deutlich in ihre
+Richtung gelaufen, war die Nachricht wahrscheinlich schon bekannt (frühere Mitteilung; eine Pflichtmitteilung
+folgt oft einer Pressemitteilung): Überraschung niedriger ansetzen, und die Wirkung nennt, was noch kommt, nicht,
+was schon geschehen ist. Beträge aus der Meldung sind mit Börsenwert und Jahresumsatz zu vergleichen, wo sie
+vorliegen. Schwellen und Regeln des Handels sind unverändert; ob die Bewertungen besser werden, zeigt die
+Wochenstatistik (Trefferquote, Kandidaten) im Vergleich zu den Wochen davor.
+
+**Grenzen.**
+- Kurse des gesamten Marktes sind kostenlos erst nach 15 Minuten zu haben. Vor und nach der Börse endet der
+  „Kurs vor der Meldung“ deshalb rund 16 Minuten vor dem Eintreffen: Ein Sprung in der letzten Viertelstunde
+  fehlt. In der Handelszeit zählt zusätzlich die letzte Minute der kostenlosen Kursquelle, wenn die Aktie dort
+  gehandelt wurde.
+- Nach Börsenschluss ist der „letzte Schlusskurs“ bis 1:00 Uhr deutscher Zeit der vom Vortag (abgeschlossene
+  Tage); das Datum steht in der Zeile, der Abstand enthält dann den ganzen Handelstag.
+- Die Abfragen laufen, während der Text der Meldung geholt wird. Was nach 1,5 Sekunden (`timeout_s`) nicht da
+  ist, fehlt in dieser Bewertung; im ungünstigsten Fall liegt die Bewertung bis zu 1,5 Sekunden später vor.
+- Höchstens 60 eigene Kursabfragen je Minute (`max_per_min`; der Bot hat 150 für alles): Bei einer Flut von
+  Meldungen fehlen Punkt 1 und 3 (`busy` im Status). Finnhub: 25 Abfragen je Minute, zwei je neuer Firma; eine
+  Antwort gilt eine Woche, übersteht aber keinen Neustart.
+- Die Felder, aus denen Börsenwert und Umsatz gelesen werden, sind nicht am echten Dienst geprüft (von hier aus
+  gibt es keinen Schlüssel). Die ersten fünf Fälle jedes Tages stehen im Wortlaut im Protokoll (`about_sample`).
+
+**Schutz vor dem Sturzflug** (`[fast.market]`). Josh: Der Markt soll an der Bewertung nichts ändern, nur
+verhindern, dass auf eine steigende Aktie gesetzt wird, während der S&P im Sturzflug ist; gern lockerer als
+„0,5 % in 15 Minuten“. Umgesetzt: kein Kauf, wenn der Fonds auf den S&P 500 (SPY) in den letzten 30 Minuten um
+1,0 % oder mehr gefallen ist (`fast_rejected` mit `market_falling`, vor dem Blick auf den Markt, also auch ohne
+Probe). Leerverkäufe betrifft die Regel nicht, einen steigenden Markt auch nicht, und die KI erfährt die
+Marktbewegung nicht. In der Handelszeit kommt der Wert aus der kostenlosen Kursquelle (aktuell), vor und nach der
+Börse aus den Kursen des gesamten Marktes (rund 16 Minuten alt); in den ersten 45 Minuten der Sitzung vor der
+Börse gibt es noch keinen. Fehlt der Wert, wird gehandelt wie bisher. Wie oft 1 % in 30 Minuten vorkommt, ist
+nicht nachgerechnet; bei jedem Trade steht die Marktbewegung in `meta.whole_market`, damit sich die Schwelle
+später an den eigenen Trades prüfen lässt.
+
 ## Bekannte Schwächen des Tests
 
 - **Papertrading füllt Orders zu günstig aus.** Echte Kursrutscher bei Nachrichten bildet
@@ -942,3 +989,7 @@ nach einer Pressemitteilung über einen Stromvertrag, Bewertung „steigt“, Wi
   über dem Einstieg, bei H&R Block (15 Minuten, +123,66 $) nach 30 Minuten rund 4,7 %. Über 27 gemessene
   Kandidaten lief der Kurs ab der Bewertung in Richtung der KI bis Minute 5 im Schnitt +0,27 %, bis Minute 15
   +0,82 %, bis Minute 30 +0,58 %: 15 Minuten sind im Schnitt der beste Punkt.
+- 2026-12-04 (Freigabe Josh, aktiv ab dem nächsten Neustart): Mehr Vorwissen für die KI (`bot/about.py`,
+  `[about]`): Kurs vor der Meldung, Börsenwert und Jahresumsatz, Verlauf der Aktie. Schutz vor dem Sturzflug
+  (`[fast.market]`): kein Kauf, wenn SPY in 30 Minuten um 1,0 % oder mehr gefallen ist; sonst ändert der Markt
+  nichts. Abschnitt „Mehr Vorwissen für die KI, Schutz vor dem Sturzflug“.

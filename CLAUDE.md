@@ -1,6 +1,6 @@
 # Trading-Bot (Alpaca Paper-Trading)
 
-Stand: 2026-12-02. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
+Stand: 2026-12-04. Zweck: kurzfristigen Handel nach Unternehmensmeldungen mit großen
 Positionen im **Paper-Konto** testen. Schwerpunkt seit dem 24.11.2026 (Entscheidung Josh): Meldungen
 OHNE Quartalszahlen (Übernahmen, Verträge, Kapitalerhöhungen, Personalien), sofort nach der Meldung,
 vor, in und nach der Handelszeit. Abgeschaltet, der Code bleibt im Repo: der Ausbruch aus der
@@ -30,6 +30,7 @@ bewertet nur Nachrichten, alles andere sind feste Regeln aus `config.toml`.
 | `bot/alpaca.py`, `bot/market.py` | Alpaca-Zugriff, Handelszeiten, handelbare Aktien |
 | `bot/finnhub.py` | Berichtstermine und Analystenerwartungen (Gewinn je Aktie, Umsatz, letzte Quartale) von Finnhub, kostenloses Konto; geht als Vorwissen in die Bewertung des Sofort-Einstiegs |
 | `bot/alphavantage.py` | Erwartungen der Analysten für die kommenden Quartale und das Jahr (Alpha Vantage, kostenloses Konto: 25 Abfragen am Tag, eine je Sekunde). Im Voraus für die Firmen, die heute und morgen berichten (meistgehandelte zuerst), auf der Stelle für Meldungen, die vom Ausblick einer Firma handeln; eine Antwort gilt eine Woche und übersteht Neustarts (`[alphavantage]`). Geht als Vorwissen in die Bewertung |
+| `bot/about.py` | was die KI seit 4.12.2026 zusätzlich über die Aktie erfährt (`[about]`): Kurs vor der Meldung (gegen den letzten Schlusskurs und in der Stunde davor), Börsenwert und Umsatz der letzten zwölf Monate (Finnhub, kostenloses Konto), Verlauf über 5 Handelstage und einen Monat, Abstand zum Jahreshoch. Dazu die Bewegung des Gesamtmarkts (Fonds auf den S&P 500) für den Schutz vor dem Sturzflug (`[fast.market]`). Nur kostenlose Daten: Kurse des gesamten Marktes sind vor und nach der Börse 15 Minuten alt. Hält keine Bewertung auf: Was nach 1,5 Sekunden fehlt, bleibt weg |
 | `bot/feedview.py` | Messung alle fünf Minuten: bei wie vielen Aktien die Kursquelle des Bots einen brauchbaren Kurs zeigt (`feed_view`); kein Handel |
 | `bot/speed.py` | Tempo-Messung nach Börsenschluss: Kursverlauf im Sekundentakt nach jeder Meldung; kein Handel |
 | `tools/check.py` | Verbindungstest |
@@ -40,7 +41,7 @@ bewertet nur Nachrichten, alles andere sind feste Regeln aus `config.toml`.
 | `tools/speed_check.py` | eine einzelne Meldung von Hand nachmessen (braucht Alpaca-Schlüssel) |
 | `tools/llm_check.py` | alle eingestellten Modelle drei Beispielmeldungen bewerten lassen: Antwortzeit, Token, Limits (braucht den Anthropic-Schlüssel) |
 | `tools/ext_check.py` | zeigt, was der Bot vor und nach der Börse vom Markt sieht: Handelszeiten laut Broker, Alter der Kurse, Spanne (nur lesend, braucht Alpaca-Schlüssel) |
-| `tools/fast_check.py` | Trockenlauf des Sofort-Einstiegs an den neuesten echten Pressemitteilungen, mit `sec` an den neuesten SEC-Meldungen: Text, Erwartungen, Bewertung, Kurs vor der Meldung, die Order, die er senden WÜRDE. Sendet keine Order, auch keine Probe (braucht alle Schlüssel, kostet ein paar Cent) |
+| `tools/fast_check.py` | Trockenlauf des Sofort-Einstiegs an den neuesten echten Pressemitteilungen, mit `sec` an den neuesten SEC-Meldungen: Text, Erwartungen, was die KI über die Aktie erfährt, Bewertung, Kurs vor der Meldung, Bewegung des Gesamtmarkts, die Order, die er senden WÜRDE. Sendet keine Order, auch keine Probe (braucht alle Schlüssel, kostet ein paar Cent) |
 | `tools/wirealpha_check.py` | zeigt, was der WireAlpha-Schlüssel liefert: neueste Meldungen, dann 90 Sekunden Strom mit Quellen und Verspätung (nur lesend). Antwortet der Dienst an den eingestellten Adressen nicht, sucht es die richtigen (Beschreibung der Schnittstelle des Dienstes, übliche Adressen und Arten, den Schlüssel zu senden) und nennt die Zeilen für `[wirealpha]` |
 | `tools/alphavantage_check.py` | zeigt, ob der kostenlose Alpha-Vantage-Schlüssel die Erwartungen für kommende Quartale und das Jahr liefert (2 der 25 Abfragen am Tag; mit einem Kürzel als Argument nur diese Aktie). Geprüft am 25.11.2026: Er liefert sie |
 | `tools/price_check.py` | vergleicht Kursquellen in diesem Moment: Alpacas kostenlose Quelle gegen Finnhub (Abfrage und Strom); nur lesend |
@@ -152,6 +153,17 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   gesehen hat (eine Pflichtmitteilung wiederholt oft eine Pressemitteilung), bei Pflichtmitteilungen der
   Hinweis darauf, bei Berichten die Erwartungen der Analysten für das berichtete Quartal (Finnhub) und, seit
   25.11., für die kommenden Quartale und das Jahr (Alpha Vantage; auch bei Meldungen über den Ausblick).
+  Seit 4.12.2026 (Freigabe Josh) dazu über die Aktie selbst (`bot/about.py`, `[about]`): was der Kurs vor der
+  Meldung getan hat, Börsenwert und Jahresumsatz der Firma, Verlauf der Aktie (5 Handelstage, ein Monat, Abstand
+  zum Jahreshoch). Die KI ist angewiesen, die Überraschung niedriger anzusetzen, wenn der Kurs schon vor der
+  Meldung deutlich in ihre Richtung gelaufen ist, und Beträge mit Börsenwert und Umsatz zu vergleichen. Vor und
+  nach der Börse endet der „Kurs vor der Meldung“ rund 16 Minuten vor dem Eintreffen (kostenlose Kurse sind 15
+  Minuten alt): Ein Sprung in der letzten Viertelstunde fehlt.
+- **Schutz vor dem Sturzflug** (`[fast.market]`, Freigabe Josh 4.12.2026): kein Kauf, wenn der Fonds auf den
+  S&P 500 (SPY) in den letzten 30 Minuten um 1,0 % oder mehr gefallen ist (`fast_rejected` mit `market_falling`).
+  Mehr soll der Markt nicht ändern: keine Regel für Leerverkäufe, keine für steigende Märkte, und die KI erfährt
+  die Marktbewegung nicht. In der Handelszeit ist der Wert aktuell, vor und nach der Börse rund 16 Minuten alt;
+  fehlt er, wird gehandelt wie bisher.
 - **Nur Opus bewertet** (Entscheidung Josh 30.11.2026): Das Mitbewerten durch Haiku und Sonnet
   (`fast_shadow`) lief vom 24. bis 30.11. und ist abgeschaltet (`[fast] shadows = false`). Die SEC-Meldungen,
   die WireAlpha liefert, werden nur gemessen.
@@ -166,6 +178,11 @@ und man muss den Text lesen, um die Richtung zu erkennen (Zahlen: `memory/strate
   Format ist also noch die Annahme aus der Dokumentation. Schnell ist der Dienst nach eigener Angabe nicht
   (PR Newswire: 126 Sekunden). Noch zu prüfen: nach dem ersten Tag `wirealpha_sample`, `wire_item` mit `wa-…`
   und die Zuordnung zum Börsenkürzel ansehen.
+- Ungeprüft am echten Dienst: die Felder, aus denen `bot/about.py` Börsenwert und Umsatz liest (Finnhub,
+  `marketCapitalization`, `shareOutstanding`, `revenuePerShareTTM`). Nach dem ersten Tag die Einträge
+  `about_sample` ansehen (die ersten fünf Fälle des Tages im Wortlaut) und in `logs/status.json` unter `about`,
+  wie oft Größe, Verlauf und Kurs vor der Meldung vorlagen. Sofort prüfen lässt es sich mit
+  `bash deploy/run-tool.sh tools/fast_check.py`.
 - Abendliche Prüfung jeder Ausführung gegen den echten Umsatz (das Paper-Konto prüft die Ordergröße nicht
   gegen die verfügbare Menge; die Probe mit 1 Aktie zeigt den Kurs, nicht die Tiefe).
 - Rest des Dossiers: erwartete Bewegung aus Optionspreisen, frühere Prognose der Firma, und der
@@ -204,7 +221,9 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
 - `logs/status.json` – Lebenszeichen des Bots (jede Minute neu, stündlich hochgeladen); darin unter
   `edgar` auch, wie lange die Abfragen der SEC-Liste dauern (`median_s`, `p90_s`), unter `estimates`, wie
   viele Abfragen bei Alpha Vantage heute verbraucht sind (`asked_today`) und für wie viele Firmen Zahlen
-  vorliegen (`kept`)
+  vorliegen (`kept`), unter `about`, zu wie vielen Meldungen heute Angaben über die Aktie gesucht wurden
+  (`asked`) und wie oft Größe (`with_size`), Verlauf (`with_trend`) und Kurs vor der Meldung (`with_move`)
+  vorlagen; `busy` = wegen zu vieler Abfragen in der Minute ausgelassen
 - `logs/trades.jsonl` – ein Eintrag je abgeschlossenem Trade
 - `logs/events-JJJJ-MM-TT.jsonl` – alle Entscheidungen: jede zugeordnete Pressemitteilung mit
   Veröffentlichungszeit (`wire_item`; `alert: true` = Anlegeraufruf einer Kanzlei, weder bewertet noch
@@ -219,13 +238,17 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
   Sitzungsende (`session_end`); alle fünf Minuten, wie viel die Kursquelle zeigt (`feed_view`:
   je Gruppe `n` Aktien, davon `seeing` mit brauchbarem Kurs); vom Sofort-Einstieg jede Bewertung
   (`fast_rated`, auch ohne Trade; `source: sec` = Pflichtmitteilung, `article` ist dann ihre
-  Zugangsnummer; `seen_before` = die KI bekam frühere Meldungen derselben Firma als Vorwissen, `with_estimates` = die Erwartungen für die kommenden Quartale und das Jahr; `late` = die Meldung
+  Zugangsnummer; `seen_before` = die KI bekam frühere Meldungen derselben Firma als Vorwissen, `with_estimates` = die Erwartungen für die kommenden Quartale und das Jahr; `about` = was die KI über die Aktie erfuhr
+  (`market_cap_m`, `revenue_m` in Millionen Dollar; `close`, `chg_5d`, `chg_1m`, `off_high` = Abstand zum Jahreshoch in %;
+  `last`, `last_age_min`, `since_close`, `last_hour` = Kurs vor der Meldung, sein Alter und sein Abstand zum Schlusskurs
+  und zum Kurs eine Stunde davor), die ersten fünf Fälle des Tages im Wortlaut als `about_sample`; `late` = die Meldung
   kam älter als das Höchstalter an und wurde nur bewertet, nie gehandelt; mit `news_speed` derselben Meldung zeigt sich, ob die Richtung stimmte), die Bewertung
   derselben Meldung durch die mitlaufenden Modelle (`fast_shadow`), nicht bewertete Meldungen mit Grund
   (`fast_skipped`; `no_text` = Text der Pflichtmitteilung nicht abrufbar), Kandidaten ohne Einstieg mit Grund
   (`fast_rejected`: `too_old` = die Bewertung lag erst nach dem Höchstalter vor, mit `late` war die Meldung
   schon beim Eintreffen zu alt; `no_reference`, `max_open_strategy`, `entry_refused`, `not_shortable` = der
-  Broker lässt die Aktie nicht leer verkaufen; `source_off` = Quelle
+  Broker lässt die Aktie nicht leer verkaufen; `market_falling` = Kauf unterblieben, weil der Gesamtmarkt in den
+  letzten Minuten stark gefallen ist (`market`: `symbol`, `pct`, `minutes`, `age_min` = Alter des Kurses); `source_off` = Quelle
   wird nur bewertet, nicht gehandelt (seit 24.11. keine mehr); `session_window` = erste 2 oder letzte 15 Minuten der Handelszeit (bis 1.12.: 5 und 30);
   `session` = Sitzung endete während der Bewertung; `stray_share` = von einer Probe ist in dieser Aktie
   etwas liegen geblieben, siehe `error` mit `where: probe_leftover`;
@@ -246,7 +269,8 @@ der abgeschalteten alten Regel). Die Auswertung des Vergleichs steht in `reports
   `signal_price` ist dort der Kurs vor der Meldung, `slippage_pct` also, wie weit der Kurs bis zur
   Ausführung schon gelaufen war. Trades des Sofort-Einstiegs in der Handelszeit tragen `style: bracket`
   und `phase: regular`. `meta.market` nennt, was der Bot vor dem Einstieg vom Markt sah (`how`, `bid`,
-  `ask`, `spread_pct`, `moved_pct` = Lauf seit vor der Meldung in Richtung der Bewertung), `meta.stop_beyond_spread_pct`, um wie viel
+  `ask`, `spread_pct`, `moved_pct` = Lauf seit vor der Meldung in Richtung der Bewertung), `meta.whole_market`, was der Gesamtmarkt
+  in den Minuten vor dem Einstieg tat (seit 4.12.), `meta.stop_beyond_spread_pct`, um wie viel
   der Stop wegen der gesehenen Spanne weiter weg liegt (nur vor und nach der Börse, seit 1.12.). Die Proben
   stehen nicht in `trades.jsonl`; sie kosten je die Spanne auf 1 Aktie und stecken im Depotwert. Ausstiegsgründe: `target`, `stop`, `time`, `session_end`,
   `moved_against` (schon der Ausführungskurs zeigte, dass der Markt gegen die Bewertung gelaufen

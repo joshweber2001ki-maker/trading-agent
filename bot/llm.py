@@ -37,6 +37,12 @@ Scoring guidance:
   different company (for example a foreign company whose home-market ticker happens to be the same
   letters), answer direction "none" with surprise 0.
 - Results without a comparison to expectations or guidance are not a surprise by themselves.
+- "Known beforehand" may say what the company is worth and sells in a year, how its stock has done
+  lately, and what the price did before this announcement. If the price had already moved clearly in
+  the direction of the news before the announcement, the news was most likely out already (an earlier
+  release, a leak; a filing often follows a press release): lower the surprise, and let impact say
+  what is still to come, not what has happened. A stock that has run up strongly before good news, or
+  fallen before bad news, has part of it in the price already.
 
 Impact is about size, not novelty: how many percent should this news move the stock?
   0 = hardly at all (under 1 %): routine, or immaterial for a company of this size
@@ -46,7 +52,8 @@ Impact is about size, not novelty: how many percent should this news move the st
 - Judge it relative to the company. Each ticker comes with how much of the stock is traded per day
   (a proxy for company size) and how far it usually swings in a day. The same contract, approval,
   lawsuit or executive change can be a 3 for a small company and a 0 for a very large one.
-- Compare amounts in the article (deal value, revenue, fines) with the size of the company.
+- Compare amounts in the article (deal value, revenue, fines) with the size of the company: with its
+  market value and yearly sales where they are given, otherwise with how much of it is traded.
 - Surprise and impact are independent: a fully unexpected but tiny item is surprise 8, impact 0."""
 
 NOISE = re.compile(

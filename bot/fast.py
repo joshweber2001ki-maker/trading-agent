@@ -41,11 +41,12 @@ EARLIER_KEEP = 5        # at most this many per stock
 
 class FastStrategy:
     def __init__(self, api, cfg, journal, session, universe, executor, classifier, stats=None,
-                 expectations=None, fetch_text=None, shadows=(), estimates=None):
+                 expectations=None, fetch_text=None, shadows=(), estimates=None, about=None):
         self.api, self.journal, self.session, self.universe = api, journal, session, universe
         self.executor, self.llm, self.stock_stats = executor, classifier, stats
         self.expectations, self.fetch_text = expectations, fetch_text
         self.estimates = estimates      # what analysts expect of the coming quarters and years (may be None)
+        self.about = about              # the size of the company, how its stock has done, the market (may be None)
         self.cfg, self.news_cfg, self.min_price = cfg["fast"], cfg["news"], cfg["risk"]["min_price"]
         # Further models that rate the same announcements for comparison. They decide nothing.
         self.shadows = [c for c in shadows if c.model != classifier.model] if self.cfg.get("shadows") else []
@@ -149,6 +150,20 @@ class FastStrategy:
         limit = min(through, old_limit) if dirn > 0 else max(through, old_limit)
         return {"ok": True, "limit": limit, **seen}
 
+    async def _about(self, sym, published, phase):
+        """What is known of the stock itself, for the rating: (text, facts). Whatever is not there in
+        a moment is left out; the rating never waits for it and never fails over it."""
+        try:
+            return await asyncio.wait_for(self.about.stock(sym, published, phase), self.about.timeout_s)
+        except Exception:
+            return None, None
+
+    async def _market_move(self, phase):
+        try:
+            return await asyncio.wait_for(self.about.market(phase), 1.5)
+        except Exception:
+            return None
+
     async def _shadow(self, clf, article, sym, names, st, context, base):
         """Another model rates the same announcement. The result is logged (fast_shadow), nothing else."""
         try:
@@ -205,6 +220,9 @@ class FastStrategy:
         if st["dollar_volume"] < cfg["min_dollar_volume"]:
             return skip("too_small", dollar_volume=st["dollar_volume"])
 
+        # The size of the company, how its stock has done and what the price did before the announcement
+        # are fetched while the text is: they must not make the rating any later.
+        about = asyncio.ensure_future(self._about(sym, published, phase)) if self.about else None
         article = {k: v for k, v in art.items() if k not in ("fetch", "note", "rate_only", "dedupe_key", "text_optional")}
         if not article.get("text"):
             if art.get("fetch"):
@@ -225,7 +243,8 @@ class FastStrategy:
             forward = await self.estimates.context(sym, fetch=bool(expected) or about_outlook)
         # What the reader should know beforehand: what kind of source this is, what the bot has
         # already seen of the company, and what analysts expect.
-        context = "\n".join(x for x in (art.get("note"), before, expected, forward) if x) or None
+        known, facts = (await about) if about else (None, None)
+        context = "\n".join(x for x in (art.get("note"), before, expected, forward, known) if x) or None
         names = {sym: await self.universe.name(sym)}
         for clf in self.shadows:
             spawn(self._shadow(clf, article, sym, names, st, context, dict(base)))
@@ -242,7 +261,8 @@ class FastStrategy:
                     tokens_out=res["tokens_out"], size=st["size"], daily_range_pct=st["daily_range_pct"],
                     published=iso(published), rated_age_s=round(rated_age, 1),
                     with_text=bool(article.get("text")), with_expectations=bool(expected),
-                    **({"seen_before": True} if before else {}), **({"with_estimates": True} if forward else {}))
+                    **({"seen_before": True} if before else {}), **({"with_estimates": True} if forward else {}),
+                    **({"about": facts} if facts else {}))
         # Every rating is logged, traded or not: the evening's price measurement of the same
         # announcement (news_speed) then shows whether the direction was right.
         self.journal.event("fast_rated", **base)
@@ -286,6 +306,13 @@ class FastStrategy:
         if not ref:
             return reject("no_reference")
         dirn = 1 if v["direction"] == "up" else -1
+        # Not into a falling knife: when the whole market is dropping fast, no bet on a rising stock
+        # (Josh, 4.12.2026). It guards against the dive only; otherwise the market changes nothing.
+        market, guard = None, cfg.get("market") or {}
+        if guard.get("enabled") and self.about:
+            market = await self._market_move(phase)
+            if market and dirn > 0 and market["pct"] <= -guard["max_drop_pct"]:
+                return reject("market_falling", market=market)
         # How far the price may already have run: a share of the move the rating expects.
         chase = cfg["expected_move_pct"][str(v["impact"])] * cfg["chase_frac"]
         limit, seen, expected = ref * (1 + dirn * chase / 100), None, None
@@ -326,6 +353,7 @@ class FastStrategy:
                 "ref_price": ref, "ref_age_min": ref_age_min, "chase_pct": chase, "size": st["size"],
                 "with_text": with_text, "with_expectations": with_expectations,
                 **({"market": seen} if seen else {}), **({"stop_beyond_spread_pct": beyond} if beyond else {}),
+                **({"whole_market": market} if market else {}),
             },
         })
         if entered:

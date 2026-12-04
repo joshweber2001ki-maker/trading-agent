@@ -119,6 +119,30 @@ probe_back_pct   = 0.5    # das Zurückhandeln der Probe darf höchstens so viel
 2 = 1.5   # groß: 5 % erwartet
 3 = 3.0   # sehr groß: 10 % erwartet
 
+[fast.market]
+# Schutz vor dem Sturzflug (Josh, 4.12.2026): Fällt der Gesamtmarkt gerade stark, wird nicht auf eine steigende
+# Aktie gesetzt. Sonst ändert der Markt nichts: keine Regel für Leerverkäufe, kein Einfluss auf die Bewertung.
+# Gemessen an einem Fonds auf den S&P 500. In der Handelszeit aus der kostenlosen Kursquelle (live), vor und nach
+# der Börse aus den Kursen des gesamten Marktes, die dann eine Viertelstunde alt sind. Zu jedem Kandidaten steht
+# die Bewegung im Protokoll (fast_rejected mit dem Grund market_falling, bei Trades meta.whole_market).
+enabled      = true
+symbol       = "SPY"
+window_min   = 30     # Bewegung des Marktes über so viele Minuten
+max_drop_pct = 1.0    # kein Kauf, wenn er in dieser Zeit um mehr als so viel gefallen ist
+
+[about]
+# Was die KI vor der Bewertung zusätzlich über die Aktie erfährt (Freigabe Josh 4.12.2026):
+# 1. was der Kurs vor der Meldung getan hat (gegen den letzten Schlusskurs und in der Stunde davor),
+# 2. Börsenwert und Umsatz der letzten zwölf Monate (Finnhub, kostenloses Konto),
+# 3. Verlauf der Aktie über 5 Handelstage, einen Monat und Abstand zum Jahreshoch.
+# Alles kostenlose Daten; Kurse des gesamten Marktes sind vor und nach der Börse 15 Minuten alt. Was nicht in
+# timeout_s da ist, fehlt in dieser Bewertung; die Bewertung wartet nie darauf. Was die KI bekam, steht in
+# fast_rated unter "about", die ersten fünf Fälle des Tages im Wortlaut als about_sample.
+enabled       = true
+timeout_s     = 1.5
+max_per_min   = 60    # höchstens so viele eigene Kursabfragen in der Minute; darüber fehlen Punkt 1 und 3
+size_ttl_days = 7     # so lange gelten Börsenwert und Umsatz einer Firma
+
 [news]
 # Alte Regel mit Kursbestätigung. Abgeschaltet am 24.11.2026 (Entscheidung Josh): Pressemitteilungen
 # gehen an den Sofort-Einstieg, und Alpacas Nachrichtenstrom (Stunden verspätet, jede siebte Meldung
