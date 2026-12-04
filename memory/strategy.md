@@ -935,3 +935,10 @@ nach einer Pressemitteilung über einen Stromvertrag, Bewertung „steigt“, Wi
 - 2026-12-02 (Freigabe Josh, aktiv ab dem nächsten Neustart): Nachbesserung der Lockerung. Erlaubte Spanne vor
   und nach der Börse nach Wirkungs-Stufe (0,5 / 1,5 / 3 %) statt 3 % für alle; Ausstieg „blind“ nach fünf
   Minuten statt nach einer. Anlass war der Trade in Vistra (−98,80 $), siehe „Lockerung vom 1.12.2026“.
+- 2026-12-04 (Freigabe Josh, aktiv ab dem nächsten Neustart): Zeitlimit nach Börsenschluss 15 statt 10 Minuten
+  (`[fast.max_hold_min] post`), wie in den anderen Sitzungen. Anlass: Auswertung der sechs Trades des
+  Sofort-Einstiegs. Drei endeten nach ein bis zwei Minuten „blind“ (seit 2.12. fünf Minuten), drei am Zeitlimit;
+  Stop oder Ziel hat keiner erreicht. Bei Dell (Zeitlimit 10 Minuten) stand der Kurs fünf Minuten später 2,8 %
+  über dem Einstieg, bei H&R Block (15 Minuten, +123,66 $) nach 30 Minuten rund 4,7 %. Über 27 gemessene
+  Kandidaten lief der Kurs ab der Bewertung in Richtung der KI bis Minute 5 im Schnitt +0,27 %, bis Minute 15
+  +0,82 %, bis Minute 30 +0,58 %: 15 Minuten sind im Schnitt der beste Punkt.

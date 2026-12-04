@@ -1641,7 +1641,7 @@ def test_trading_runs_with_the_values_josh_approved_on_19_and_24_november():
     assert ext["enabled"] is True and fast["enabled"] is True
     assert fast["max_notional"] == 10000 and fast["max_notional_small"] == 5000 and fast["max_open"] == 1
     # 24.11.: the immediate entry also during the session, with a look at bid and offer before every entry
-    assert fast["max_hold_min"] == {"pre": 15, "regular": 15, "post": 10} and fast["sessions"] == ["pre", "regular", "post"]
+    assert fast["max_hold_min"] == {"pre": 15, "regular": 15, "post": 15} and fast["sessions"] == ["pre", "regular", "post"]   # post: 10 until 4.12.
     # 1.12.: wider windows during the session; out of hours a wider spread, with the stop beyond it.
     # 2.12.: that spread by the size of the move the rating expects, and five minutes before a quiet position is given up
     assert (fast["regular_start_after_open_min"], fast["regular_no_entry_before_close_min"]) == (2, 15)
@@ -2513,7 +2513,7 @@ def test_what_the_immediate_entry_leaves_alone(fast_rig, monkeypatch):
     assert [e["reason"] for e in events("fast_skipped")] == ["stale", "fund", "noise", "too_small"]
     assert [e["reason"] for e in events("fast_rejected")] == ["no_reference", "max_open_strategy"]
     t = next(iter(ex.trades.values()))
-    assert api.orders[t.order_id]["payload"]["qty"] == "49" and t.max_hold_min == 10      # small company: 5,000 $; evening: 10 minutes
+    assert api.orders[t.order_id]["payload"]["qty"] == "49" and t.max_hold_min == 15      # small company: 5,000 $; evening: 15 minutes like the other sessions
     assert len(events("fast_rated")) == 4 and not events("error")
 
 

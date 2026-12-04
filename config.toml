@@ -87,7 +87,8 @@ text_chars         = 6000     # so viele Zeichen davon bekommt die KI
 [fast.max_hold_min]           # Zeitlimit je Sitzung (Freigabe Josh 19.11.2026: höchstens 15 Minuten)
 pre     = 15
 regular = 15
-post    = 10
+post    = 15                  # bis 4.12.2026: 10. Drei von sechs Trades endeten am Zeitlimit; bei Dell (abends, 10 Minuten)
+                              # stand der Kurs fünf Minuten später 2,8 % über dem Einstieg (Freigabe Josh 4.12.2026)
 
 [fast.look]
 # Blick auf den Markt vor dem Einstieg (zweite Fassung). Geld- und Briefkurs kommen aus der Kursquelle,
