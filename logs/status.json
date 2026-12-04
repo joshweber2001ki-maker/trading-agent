@@ -1,5 +1,5 @@
 {
- "t": "2026-12-04T11:06:31Z",
+ "t": "2026-12-04T12:06:36Z",
  "version": "186679634c74d39745de6f3097350b775b7e9223",
  "day": "2026-12-04",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 1,
+ "llm_calls_today": 10,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 165,
+  "received": 175,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 6927,
-  "items": 766,
-  "matched": 177,
+  "polls": 8426,
+  "items": 803,
+  "matched": 190,
   "errors": 0
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 4160,
-   "items": 230,
-   "matched": 75,
+   "polls": 5059,
+   "items": 256,
+   "matched": 85,
    "errors": 0
   },
   "businesswire": {
-   "polls": 2767,
-   "items": 536,
-   "matched": 102,
+   "polls": 3367,
+   "items": 547,
+   "matched": 105,
    "errors": 0
   },
   "finnhub": {
@@ -43,35 +43,38 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 611,
-   "items": 55,
-   "matched": 6,
+   "messages": 760,
+   "items": 84,
+   "matched": 14,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 0,
-  "filings": 0,
-  "matched": 0,
-  "errors": 0,
-  "handed_on": 0
+  "polls": 957,
+  "filings": 35,
+  "matched": 14,
+  "errors": 91,
+  "handed_on": 6,
+  "looks": 300,
+  "median_s": 0.21,
+  "p90_s": 2.85
  },
  "fast": {
-  "received": 2,
-  "rated": 1,
+  "received": 18,
+  "rated": 10,
   "candidates": 0,
   "entered": 0,
-  "late": 1
+  "late": 2
  },
  "fast_enabled": true,
  "expectations": 62,
  "estimates": {
-  "asked": 0,
-  "with_estimates": 0,
+  "asked": 1,
+  "with_estimates": 1,
   "errors": 0,
-  "kept": 89,
-  "asked_today": 1
+  "kept": 90,
+  "asked_today": 2
  },
  "orb_stage": "idle",
  "orb_pool": 0,
