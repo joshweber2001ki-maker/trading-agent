@@ -1,5 +1,5 @@
 {
- "t": "2026-12-04T03:07:09Z",
+ "t": "2026-12-04T04:06:11Z",
  "version": "8f8816634f7c69ff827e5e95557e1c7890f56d40",
  "day": "2026-12-03",
  "trading_day": true,
@@ -13,25 +13,25 @@
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 201,
+  "received": 202,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 33114,
-  "items": 1392,
-  "matched": 229,
+  "polls": 34587,
+  "items": 1401,
+  "matched": 230,
   "errors": 0
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 19869,
-   "items": 888,
-   "matched": 130,
+   "polls": 20753,
+   "items": 897,
+   "matched": 131,
    "errors": 0
   },
   "businesswire": {
-   "polls": 13245,
+   "polls": 13834,
    "items": 504,
    "matched": 99,
    "errors": 0
@@ -43,15 +43,15 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 3992,
-   "items": 1338,
-   "matched": 93,
+   "messages": 4119,
+   "items": 1347,
+   "matched": 94,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 11718,
+  "polls": 11723,
   "filings": 219,
   "matched": 162,
   "errors": 1025,
