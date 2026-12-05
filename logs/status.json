@@ -1,39 +1,39 @@
 {
- "t": "2026-12-04T23:06:25Z",
+ "t": "2026-12-05T06:06:54Z",
  "version": "2b7f5a94debab364ebc123668375d9ac4791c37c",
- "day": "2026-12-04",
- "trading_day": true,
+ "day": "2026-12-05",
+ "trading_day": false,
  "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 47,
+ "llm_calls_today": 0,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 152,
+  "received": 0,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 2979,
-  "items": 516,
-  "matched": 158,
+  "polls": 1670,
+  "items": 0,
+  "matched": 0,
   "errors": 0
  },
  "wire_sources": {
-  "prnewswire": {
-   "polls": 1791,
-   "items": 217,
-   "matched": 85,
+  "businesswire": {
+   "polls": 667,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
-  "businesswire": {
-   "polls": 1188,
-   "items": 299,
-   "matched": 73,
+  "prnewswire": {
+   "polls": 1003,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
   "finnhub": {
@@ -43,32 +43,32 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 426,
-   "items": 186,
-   "matched": 7,
+   "messages": 134,
+   "items": 0,
+   "matched": 0,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 2197,
-  "filings": 140,
-  "matched": 88,
-  "errors": 38,
-  "handed_on": 88,
+  "polls": 0,
+  "filings": 0,
+  "matched": 0,
+  "errors": 0,
+  "handed_on": 0,
   "looks": 300,
   "median_s": 0.16,
   "p90_s": 1.36
  },
  "fast": {
-  "received": 234,
-  "rated": 47,
+  "received": 0,
+  "rated": 0,
   "candidates": 0,
   "entered": 0,
-  "late": 2
+  "late": 0
  },
  "fast_enabled": true,
- "expectations": 62,
+ "expectations": 20,
  "estimates": {
   "asked": 0,
   "with_estimates": 0,
@@ -77,19 +77,19 @@
   "asked_today": 4
  },
  "about": {
-  "asked": 47,
-  "with_size": 45,
-  "with_trend": 47,
-  "with_move": 47,
+  "asked": 0,
+  "with_size": 0,
+  "with_trend": 0,
+  "with_move": 0,
   "busy": 0
  },
- "orb_stage": "done",
+ "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
  "flattened": false,
- "phase": "post",
+ "phase": null,
  "extended": true
 }
