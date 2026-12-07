@@ -1,39 +1,39 @@
 {
- "t": "2026-12-07T20:06:09Z",
+ "t": "2026-12-07T21:06:15Z",
  "version": "2b7f5a94debab364ebc123668375d9ac4791c37c",
  "day": "2026-12-07",
  "trading_day": true,
- "market_open": true,
+ "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 126,
+ "llm_calls_today": 137,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 114,
+  "received": 121,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 22608,
-  "items": 869,
-  "matched": 165,
+  "polls": 24107,
+  "items": 901,
+  "matched": 172,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 9045,
-   "items": 244,
-   "matched": 39,
+   "polls": 9644,
+   "items": 253,
+   "matched": 40,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 13563,
-   "items": 625,
-   "matched": 126,
+   "polls": 14463,
+   "items": 648,
+   "matched": 132,
    "errors": 0
   },
   "finnhub": {
@@ -43,26 +43,26 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2588,
-   "items": 776,
-   "matched": 93,
+   "messages": 2744,
+   "items": 812,
+   "matched": 97,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 9763,
-  "filings": 107,
-  "matched": 91,
-  "errors": 717,
-  "handed_on": 83,
+  "polls": 10772,
+  "filings": 129,
+  "matched": 104,
+  "errors": 814,
+  "handed_on": 96,
   "looks": 300,
-  "median_s": 0.21,
-  "p90_s": 2.44
+  "median_s": 0.2,
+  "p90_s": 2.27
  },
  "fast": {
-  "received": 190,
-  "rated": 126,
+  "received": 209,
+  "rated": 137,
   "candidates": 4,
   "entered": 1,
   "late": 18
@@ -77,10 +77,10 @@
   "asked_today": 20
  },
  "about": {
-  "asked": 126,
-  "with_size": 124,
-  "with_trend": 126,
-  "with_move": 78,
+  "asked": 137,
+  "with_size": 135,
+  "with_trend": 137,
+  "with_move": 89,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 1,
  "errors_today": 0,
- "flattened": false,
- "phase": "regular",
+ "flattened": true,
+ "phase": "post",
  "extended": true
 }
