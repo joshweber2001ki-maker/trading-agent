@@ -1,0 +1,36 @@
+{
+  "day": "2026-12-07",
+  "equity_start": 101745.39,
+  "equity_end": 101730.61,
+  "pnl": -14.78,
+  "basis": "day_start",
+  "trades": 1,
+  "news": {
+    "received": 157,
+    "classified": 0,
+    "candidates": 0
+  },
+  "wires": {
+    "polls": 29568,
+    "items": 1015,
+    "matched": 210,
+    "errors": 0
+  },
+  "llm_model": "claude-opus-5-5",
+  "llm_calls": 201,
+  "llm_shadow_calls": {
+    "claude-haiku-5-5": 0,
+    "claude-sonnet-5-5": 0
+  },
+  "errors": 0,
+  "orb_watched": [],
+  "orb_traded": [],
+  "extended": true,
+  "fast": {
+    "received": 311,
+    "rated": 201,
+    "candidates": 5,
+    "entered": 1,
+    "late": 26
+  }
+}
