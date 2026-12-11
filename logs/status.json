@@ -1,39 +1,39 @@
 {
- "t": "2026-12-11T04:07:09Z",
+ "t": "2026-12-11T05:06:13Z",
  "version": "9a93c1405b5fab2c5f168dc6541915bcf6635744",
- "day": "2026-12-10",
+ "day": "2026-12-11",
  "trading_day": true,
  "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 197,
+ "llm_calls_today": 0,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 200,
+  "received": 0,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 34613,
-  "items": 1557,
-  "matched": 300,
+  "polls": 154,
+  "items": 0,
+  "matched": 0,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 13843,
-   "items": 572,
-   "matched": 101,
+   "polls": 63,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 20770,
-   "items": 985,
-   "matched": 199,
+   "polls": 91,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
   "finnhub": {
@@ -43,32 +43,32 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 4062,
-   "items": 1287,
-   "matched": 158,
+   "messages": 13,
+   "items": 0,
+   "matched": 0,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 12009,
-  "filings": 218,
-  "matched": 183,
-  "errors": 988,
-  "handed_on": 177,
+  "polls": 0,
+  "filings": 0,
+  "matched": 0,
+  "errors": 0,
+  "handed_on": 0,
   "looks": 300,
   "median_s": 0.21,
   "p90_s": 3.07
  },
  "fast": {
-  "received": 336,
-  "rated": 197,
-  "candidates": 2,
+  "received": 0,
+  "rated": 0,
+  "candidates": 0,
   "entered": 0,
-  "late": 50
+  "late": 0
  },
  "fast_enabled": true,
- "expectations": 61,
+ "expectations": 34,
  "estimates": {
   "asked": 14,
   "with_estimates": 14,
@@ -77,10 +77,10 @@
   "asked_today": 8
  },
  "about": {
-  "asked": 198,
-  "with_size": 191,
-  "with_trend": 198,
-  "with_move": 198,
+  "asked": 0,
+  "with_size": 0,
+  "with_trend": 0,
+  "with_move": 0,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": true,
+ "flattened": false,
  "phase": null,
  "extended": true
 }
