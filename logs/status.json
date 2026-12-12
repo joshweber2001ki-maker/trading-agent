@@ -1,39 +1,39 @@
 {
- "t": "2026-12-11T23:06:50Z",
+ "t": "2026-12-12T06:07:12Z",
  "version": "9a93c1405b5fab2c5f168dc6541915bcf6635744",
- "day": "2026-12-11",
- "trading_day": true,
+ "day": "2026-12-12",
+ "trading_day": false,
  "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 104,
+ "llm_calls_today": 0,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 61,
+  "received": 0,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 27125,
-  "items": 581,
-  "matched": 106,
+  "polls": 1675,
+  "items": 0,
+  "matched": 0,
   "errors": 0
  },
  "wire_sources": {
-  "businesswire": {
-   "polls": 10849,
-   "items": 171,
-   "matched": 16,
+  "prnewswire": {
+   "polls": 1006,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
-  "prnewswire": {
-   "polls": 16276,
-   "items": 410,
-   "matched": 90,
+  "businesswire": {
+   "polls": 669,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
   "finnhub": {
@@ -43,32 +43,32 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2905,
-   "items": 731,
-   "matched": 76,
+   "messages": 134,
+   "items": 0,
+   "matched": 0,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 11987,
-  "filings": 206,
-  "matched": 172,
-  "errors": 990,
-  "handed_on": 164,
+  "polls": 0,
+  "filings": 0,
+  "matched": 0,
+  "errors": 0,
+  "handed_on": 0,
   "looks": 300,
   "median_s": 0.18,
   "p90_s": 2.2
  },
  "fast": {
-  "received": 204,
-  "rated": 104,
-  "candidates": 1,
-  "entered": 1,
-  "late": 6
+  "received": 0,
+  "rated": 0,
+  "candidates": 0,
+  "entered": 0,
+  "late": 0
  },
  "fast_enabled": true,
- "expectations": 34,
+ "expectations": 5,
  "estimates": {
   "asked": 17,
   "with_estimates": 17,
@@ -77,19 +77,19 @@
   "asked_today": 3
  },
  "about": {
-  "asked": 104,
-  "with_size": 102,
-  "with_trend": 104,
-  "with_move": 104,
+  "asked": 0,
+  "with_size": 0,
+  "with_trend": 0,
+  "with_move": 0,
   "busy": 0
  },
  "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
  "open_trades": [],
- "trades_today": 1,
+ "trades_today": 0,
  "errors_today": 0,
- "flattened": true,
- "phase": "post",
+ "flattened": false,
+ "phase": null,
  "extended": true
 }
