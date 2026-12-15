@@ -1,39 +1,39 @@
 {
- "t": "2026-12-15T20:06:52Z",
+ "t": "2026-12-15T21:06:59Z",
  "version": "9a93c1405b5fab2c5f168dc6541915bcf6635744",
  "day": "2026-12-15",
  "trading_day": true,
- "market_open": true,
+ "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 106,
+ "llm_calls_today": 130,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 125,
+  "received": 141,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 22627,
-  "items": 1252,
-  "matched": 128,
+  "polls": 24128,
+  "items": 1309,
+  "matched": 144,
   "errors": 1
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 13579,
-   "items": 808,
-   "matched": 76,
+   "polls": 14480,
+   "items": 839,
+   "matched": 81,
    "errors": 1
   },
   "businesswire": {
-   "polls": 9048,
-   "items": 444,
-   "matched": 52,
+   "polls": 9648,
+   "items": 470,
+   "matched": 63,
    "errors": 0
   },
   "finnhub": {
@@ -43,29 +43,29 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2760,
-   "items": 947,
-   "matched": 48,
+   "messages": 2945,
+   "items": 1011,
+   "matched": 51,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 9104,
-  "filings": 88,
-  "matched": 60,
-  "errors": 825,
-  "handed_on": 43,
+  "polls": 10086,
+  "filings": 116,
+  "matched": 79,
+  "errors": 920,
+  "handed_on": 62,
   "looks": 300,
   "median_s": 0.2,
-  "p90_s": 2.87
+  "p90_s": 2.72
  },
  "fast": {
-  "received": 156,
-  "rated": 106,
+  "received": 190,
+  "rated": 130,
   "candidates": 2,
   "entered": 0,
-  "late": 30
+  "late": 38
  },
  "fast_enabled": true,
  "expectations": 57,
@@ -77,10 +77,10 @@
   "asked_today": 10
  },
  "about": {
-  "asked": 106,
-  "with_size": 102,
-  "with_trend": 106,
-  "with_move": 106,
+  "asked": 130,
+  "with_size": 126,
+  "with_trend": 130,
+  "with_move": 130,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": false,
- "phase": "regular",
+ "flattened": true,
+ "phase": "post",
  "extended": true
 }
