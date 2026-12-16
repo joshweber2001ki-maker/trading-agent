@@ -1,5 +1,5 @@
 {
- "t": "2026-12-16T12:06:11Z",
+ "t": "2026-12-16T13:06:37Z",
  "version": "9a93c1405b5fab2c5f168dc6541915bcf6635744",
  "day": "2026-12-16",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 27,
+ "llm_calls_today": 55,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 27,
+  "received": 58,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 10637,
-  "items": 219,
-  "matched": 27,
+  "polls": 12140,
+  "items": 341,
+  "matched": 56,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 4254,
-   "items": 82,
-   "matched": 14,
+   "polls": 4854,
+   "items": 134,
+   "matched": 32,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 6383,
-   "items": 137,
-   "matched": 13,
+   "polls": 7286,
+   "items": 207,
+   "matched": 24,
    "errors": 0
   },
   "finnhub": {
@@ -43,58 +43,50 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 1011,
-   "items": 159,
-   "matched": 9,
+   "messages": 1234,
+   "items": 261,
+   "matched": 16,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 1150,
-  "filings": 36,
-  "matched": 31,
-  "errors": 89,
-  "handed_on": 17,
+  "polls": 2167,
+  "filings": 54,
+  "matched": 46,
+  "errors": 178,
+  "handed_on": 32,
   "looks": 300,
-  "median_s": 0.18,
-  "p90_s": 2.61
+  "median_s": 0.21,
+  "p90_s": 2.86
  },
  "fast": {
-  "received": 38,
-  "rated": 27,
-  "candidates": 2,
+  "received": 83,
+  "rated": 55,
+  "candidates": 4,
   "entered": 1,
-  "late": 3
+  "late": 7
  },
  "fast_enabled": true,
  "expectations": 52,
  "estimates": {
-  "asked": 55,
-  "with_estimates": 53,
+  "asked": 57,
+  "with_estimates": 55,
   "errors": 0,
-  "kept": 208,
-  "asked_today": 12
+  "kept": 210,
+  "asked_today": 14
  },
  "about": {
-  "asked": 27,
-  "with_size": 27,
-  "with_trend": 27,
-  "with_move": 27,
+  "asked": 55,
+  "with_size": 55,
+  "with_trend": 55,
+  "with_move": 55,
   "busy": 0
  },
  "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
- "open_trades": [
-  {
-   "symbol": "QBTS",
-   "strategy": "fast",
-   "side": "long",
-   "qty": 940,
-   "status": "open"
-  }
- ],
+ "open_trades": [],
  "trades_today": 1,
  "errors_today": 0,
  "flattened": false,
