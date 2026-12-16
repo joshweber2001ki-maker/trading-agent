@@ -1,5 +1,5 @@
 {
- "t": "2026-12-16T13:06:37Z",
+ "t": "2026-12-16T14:06:43Z",
  "version": "9a93c1405b5fab2c5f168dc6541915bcf6635744",
  "day": "2026-12-16",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 55,
+ "llm_calls_today": 82,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 58,
+  "received": 95,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 12140,
-  "items": 341,
-  "matched": 56,
+  "polls": 13639,
+  "items": 555,
+  "matched": 94,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 4854,
-   "items": 134,
-   "matched": 32,
+   "polls": 5454,
+   "items": 193,
+   "matched": 47,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 7286,
-   "items": 207,
-   "matched": 24,
+   "polls": 8185,
+   "items": 362,
+   "matched": 47,
    "errors": 0
   },
   "finnhub": {
@@ -43,44 +43,44 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 1234,
-   "items": 261,
-   "matched": 16,
+   "messages": 1525,
+   "items": 432,
+   "matched": 27,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 2167,
-  "filings": 54,
-  "matched": 46,
-  "errors": 178,
-  "handed_on": 32,
+  "polls": 3214,
+  "filings": 72,
+  "matched": 58,
+  "errors": 259,
+  "handed_on": 44,
   "looks": 300,
-  "median_s": 0.21,
-  "p90_s": 2.86
+  "median_s": 0.2,
+  "p90_s": 2.71
  },
  "fast": {
-  "received": 83,
-  "rated": 55,
+  "received": 130,
+  "rated": 82,
   "candidates": 4,
   "entered": 1,
-  "late": 7
+  "late": 12
  },
  "fast_enabled": true,
  "expectations": 52,
  "estimates": {
-  "asked": 57,
-  "with_estimates": 55,
+  "asked": 59,
+  "with_estimates": 57,
   "errors": 0,
-  "kept": 210,
-  "asked_today": 14
+  "kept": 212,
+  "asked_today": 16
  },
  "about": {
-  "asked": 55,
-  "with_size": 55,
-  "with_trend": 55,
-  "with_move": 55,
+  "asked": 82,
+  "with_size": 80,
+  "with_trend": 82,
+  "with_move": 82,
   "busy": 0
  },
  "orb_stage": "idle",
