@@ -1,5 +1,5 @@
 {
- "t": "2026-12-21T10:06:10Z",
+ "t": "2026-12-21T11:06:41Z",
  "version": "b3823e5f4b7a3745281149ba921b6d67b554b524",
  "day": "2026-12-21",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 1,
+ "llm_calls_today": 7,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 4,
+  "received": 10,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 7641,
-  "items": 95,
-  "matched": 20,
+  "polls": 9151,
+  "items": 124,
+  "matched": 27,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 3055,
-   "items": 15,
-   "matched": 0,
+   "polls": 3657,
+   "items": 22,
+   "matched": 1,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 4586,
-   "items": 80,
-   "matched": 20,
+   "polls": 5494,
+   "items": 102,
+   "matched": 26,
    "errors": 0
   },
   "finnhub": {
@@ -43,29 +43,29 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 692,
-   "items": 80,
-   "matched": 17,
+   "messages": 845,
+   "items": 112,
+   "matched": 21,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 0,
-  "filings": 0,
-  "matched": 0,
-  "errors": 0,
-  "handed_on": 0,
+  "polls": 143,
+  "filings": 11,
+  "matched": 8,
+  "errors": 3,
+  "handed_on": 5,
   "looks": 300,
-  "median_s": 0.21,
-  "p90_s": 3.08
+  "median_s": 0.18,
+  "p90_s": 2.5
  },
  "fast": {
-  "received": 1,
-  "rated": 1,
+  "received": 11,
+  "rated": 7,
   "candidates": 1,
   "entered": 1,
-  "late": 0
+  "late": 1
  },
  "fast_enabled": true,
  "expectations": 29,
@@ -77,24 +77,16 @@
   "asked_today": 1
  },
  "about": {
-  "asked": 1,
-  "with_size": 1,
-  "with_trend": 1,
-  "with_move": 1,
+  "asked": 7,
+  "with_size": 6,
+  "with_trend": 7,
+  "with_move": 3,
   "busy": 0
  },
  "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
- "open_trades": [
-  {
-   "symbol": "VST",
-   "strategy": "fast",
-   "side": "long",
-   "qty": 69,
-   "status": "open"
-  }
- ],
+ "open_trades": [],
  "trades_today": 1,
  "errors_today": 0,
  "flattened": false,
