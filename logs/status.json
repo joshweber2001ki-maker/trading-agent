@@ -1,5 +1,5 @@
 {
- "t": "2026-12-21T09:06:57Z",
+ "t": "2026-12-21T10:06:10Z",
  "version": "b3823e5f4b7a3745281149ba921b6d67b554b524",
  "day": "2026-12-21",
  "trading_day": true,
@@ -7,33 +7,33 @@
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 0,
+ "llm_calls_today": 1,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 3,
+  "received": 4,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 6162,
-  "items": 82,
-  "matched": 19,
+  "polls": 7641,
+  "items": 95,
+  "matched": 20,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 2463,
+   "polls": 3055,
    "items": 15,
    "matched": 0,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 3699,
-   "items": 67,
-   "matched": 19,
+   "polls": 4586,
+   "items": 80,
+   "matched": 20,
    "errors": 0
   },
   "finnhub": {
@@ -43,8 +43,8 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 560,
-   "items": 67,
+   "messages": 692,
+   "items": 80,
    "matched": 17,
    "errors": 0,
    "connected": true
@@ -61,10 +61,10 @@
   "p90_s": 3.08
  },
  "fast": {
-  "received": 0,
-  "rated": 0,
-  "candidates": 0,
-  "entered": 0,
+  "received": 1,
+  "rated": 1,
+  "candidates": 1,
+  "entered": 1,
   "late": 0
  },
  "fast_enabled": true,
@@ -77,17 +77,25 @@
   "asked_today": 1
  },
  "about": {
-  "asked": 0,
-  "with_size": 0,
-  "with_trend": 0,
-  "with_move": 0,
+  "asked": 1,
+  "with_size": 1,
+  "with_trend": 1,
+  "with_move": 1,
   "busy": 0
  },
  "orb_stage": "idle",
  "orb_pool": 0,
  "orb_watching": [],
- "open_trades": [],
- "trades_today": 0,
+ "open_trades": [
+  {
+   "symbol": "VST",
+   "strategy": "fast",
+   "side": "long",
+   "qty": 69,
+   "status": "open"
+  }
+ ],
+ "trades_today": 1,
  "errors_today": 0,
  "flattened": false,
  "phase": "pre",
