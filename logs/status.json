@@ -1,38 +1,38 @@
 {
- "t": "2026-12-22T20:06:23Z",
+ "t": "2026-12-22T21:06:30Z",
  "version": "b3823e5f4b7a3745281149ba921b6d67b554b524",
  "day": "2026-12-22",
  "trading_day": true,
- "market_open": true,
+ "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 71,
+ "llm_calls_today": 83,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 86,
+  "received": 92,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 22618,
-  "items": 709,
-  "matched": 106,
+  "polls": 24119,
+  "items": 735,
+  "matched": 115,
   "errors": 0
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 13576,
-   "items": 522,
-   "matched": 67,
+   "polls": 14477,
+   "items": 547,
+   "matched": 76,
    "errors": 0
   },
   "businesswire": {
-   "polls": 9042,
-   "items": 187,
+   "polls": 9642,
+   "items": 188,
    "matched": 39,
    "errors": 0
   },
@@ -43,26 +43,26 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2463,
-   "items": 651,
-   "matched": 51,
+   "messages": 2648,
+   "items": 716,
+   "matched": 58,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 9120,
-  "filings": 94,
-  "matched": 62,
-  "errors": 837,
-  "handed_on": 55,
+  "polls": 10073,
+  "filings": 124,
+  "matched": 80,
+  "errors": 948,
+  "handed_on": 73,
   "looks": 300,
-  "median_s": 0.22,
-  "p90_s": 2.64
+  "median_s": 0.2,
+  "p90_s": 2.63
  },
  "fast": {
-  "received": 137,
-  "rated": 71,
+  "received": 158,
+  "rated": 83,
   "candidates": 1,
   "entered": 0,
   "late": 12
@@ -77,10 +77,10 @@
   "asked_today": 0
  },
  "about": {
-  "asked": 71,
-  "with_size": 69,
-  "with_trend": 71,
-  "with_move": 71,
+  "asked": 83,
+  "with_size": 81,
+  "with_trend": 83,
+  "with_move": 82,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": false,
- "phase": "regular",
+ "flattened": true,
+ "phase": "post",
  "extended": true
 }
