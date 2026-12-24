@@ -358,3 +358,17 @@
 {"t": "2026-12-24T18:55:59Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 5, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
 {"t": "2026-12-24T19:00:59Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 3, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
 {"t": "2026-12-24T19:05:59Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 2, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:11:00Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 2, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:13:51Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-24T19:16:00Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 2, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:21:01Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:26:01Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:31:02Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:36:02Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:41:02Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:45:48Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-24T19:46:03Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:51:03Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T19:56:04Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T20:01:04Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-24T20:06:05Z", "kind": "feed_view", "phase": "post", "feed": "iex", "liquid": {"n": 20, "seeing": 0, "trade_60s": 0, "quote_ok": 0}, "news": {"n": 0, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
