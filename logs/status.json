@@ -1,39 +1,39 @@
 {
- "t": "2026-12-24T14:06:49Z",
+ "t": "2026-12-24T15:06:55Z",
  "version": "b3823e5f4b7a3745281149ba921b6d67b554b524",
  "day": "2026-12-24",
  "trading_day": true,
- "market_open": false,
+ "market_open": true,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 2,
+ "llm_calls_today": 6,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 10,
+  "received": 16,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 13648,
-  "items": 87,
-  "matched": 12,
+  "polls": 15149,
+  "items": 137,
+  "matched": 42,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 5456,
-   "items": 15,
-   "matched": 5,
+   "polls": 6056,
+   "items": 33,
+   "matched": 9,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 8192,
-   "items": 72,
-   "matched": 7,
+   "polls": 9093,
+   "items": 104,
+   "matched": 33,
    "errors": 0
   },
   "finnhub": {
@@ -43,29 +43,29 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 1166,
-   "items": 72,
-   "matched": 5,
+   "messages": 1318,
+   "items": 104,
+   "matched": 29,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 2939,
+  "polls": 4006,
   "filings": 0,
   "matched": 0,
-  "errors": 335,
+  "errors": 419,
   "handed_on": 0,
   "looks": 300,
-  "median_s": 0.22,
-  "p90_s": 2.76
+  "median_s": 0.2,
+  "p90_s": 2.77
  },
  "fast": {
-  "received": 7,
-  "rated": 2,
+  "received": 13,
+  "rated": 6,
   "candidates": 0,
   "entered": 0,
-  "late": 1
+  "late": 5
  },
  "fast_enabled": true,
  "expectations": 4,
@@ -77,10 +77,10 @@
   "asked_today": 2
  },
  "about": {
-  "asked": 2,
-  "with_size": 2,
-  "with_trend": 2,
-  "with_move": 2,
+  "asked": 6,
+  "with_size": 6,
+  "with_trend": 6,
+  "with_move": 6,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -90,6 +90,6 @@
  "trades_today": 0,
  "errors_today": 0,
  "flattened": false,
- "phase": "pre",
+ "phase": "regular",
  "extended": true
 }
