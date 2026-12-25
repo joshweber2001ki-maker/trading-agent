@@ -1,39 +1,39 @@
 {
- "t": "2026-12-25T04:06:48Z",
+ "t": "2026-12-25T05:06:52Z",
  "version": "b3823e5f4b7a3745281149ba921b6d67b554b524",
- "day": "2026-12-24",
- "trading_day": true,
+ "day": "2026-12-25",
+ "trading_day": false,
  "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 7,
+ "llm_calls_today": 0,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 20,
+  "received": 0,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 34611,
-  "items": 234,
-  "matched": 99,
+  "polls": 171,
+  "items": 0,
+  "matched": 0,
   "errors": 0
  },
  "wire_sources": {
-  "businesswire": {
-   "polls": 13838,
-   "items": 60,
-   "matched": 12,
+  "prnewswire": {
+   "polls": 102,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
-  "prnewswire": {
-   "polls": 20773,
-   "items": 174,
-   "matched": 87,
+  "businesswire": {
+   "polls": 69,
+   "items": 0,
+   "matched": 0,
    "errors": 0
   },
   "finnhub": {
@@ -43,32 +43,32 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2963,
-   "items": 189,
-   "matched": 82,
+   "messages": 14,
+   "items": 0,
+   "matched": 0,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 11776,
+  "polls": 0,
   "filings": 0,
   "matched": 0,
-  "errors": 1101,
+  "errors": 0,
   "handed_on": 0,
   "looks": 300,
   "median_s": 0.2,
   "p90_s": 2.51
  },
  "fast": {
-  "received": 17,
-  "rated": 7,
+  "received": 0,
+  "rated": 0,
   "candidates": 0,
   "entered": 0,
-  "late": 5
+  "late": 0
  },
  "fast_enabled": true,
- "expectations": 4,
+ "expectations": 1,
  "estimates": {
   "asked": 16,
   "with_estimates": 14,
@@ -77,10 +77,10 @@
   "asked_today": 2
  },
  "about": {
-  "asked": 7,
-  "with_size": 7,
-  "with_trend": 7,
-  "with_move": 7,
+  "asked": 0,
+  "with_size": 0,
+  "with_trend": 0,
+  "with_move": 0,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": true,
+ "flattened": false,
  "phase": null,
  "extended": true
 }
