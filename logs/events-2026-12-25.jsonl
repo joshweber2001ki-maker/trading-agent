@@ -110,3 +110,13 @@
 {"t": "2026-12-25T11:05:25Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
 {"t": "2026-12-25T11:05:47Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
 {"t": "2026-12-25T11:06:47Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:07:54Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:08:17Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:08:45Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:09:17Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:09:30Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:12:38Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:13:09Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-25T11:46:18Z", "kind": "wire_item", "id": "wa-prnewswire:09192667-4548-4399-9adb-07f84d856489", "symbol": "AADX", "published": "2026-12-25T11:45:00Z", "headline": "Applied Aerospace & Defense, Inc. (NYSE: AADX) IPO Investors: Class Action Lawsuit Filed - Lead Plaintiff Deadline February 22, 2027 - Conta", "source": "wa-prnewswire", "company": "", "sent": "2026-12-25T11:46:18.199337+00:00", "latency_ms": 76759, "alert": true}
+{"t": "2026-12-25T11:46:23Z", "kind": "wire_item", "id": "prnewswire:-22-2027--contact-bronstein-gewirtz--grossman-302974520.html", "symbol": "AADX", "published": "2026-12-25T11:45:00Z", "headline": "Applied Aerospace & Defense, Inc. (NYSE: AADX) IPO Investors: Class Action Lawsuit Filed - Lead Plaintiff Deadline February 22, 2027 - Conta", "source": "prnewswire", "company": "Bronstein, Gewirtz & Grossman, LLC", "alert": true}
+{"t": "2026-12-25T11:47:15Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
