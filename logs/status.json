@@ -1,39 +1,39 @@
 {
- "t": "2026-12-28T20:06:35Z",
+ "t": "2026-12-28T21:06:41Z",
  "version": "95f11410f7a5adc17f374bf7f8ec007c5c6ab117",
  "day": "2026-12-28",
  "trading_day": true,
- "market_open": true,
+ "market_open": false,
  "news_stream": false,
  "llm_available": true,
  "llm_model": "claude-opus-5-5",
- "llm_calls_today": 29,
+ "llm_calls_today": 37,
  "llm_shadow_calls": {
   "claude-haiku-5-5": 0,
   "claude-sonnet-5-5": 0
  },
  "news": {
-  "received": 36,
+  "received": 42,
   "classified": 0,
   "candidates": 0
  },
  "wires": {
-  "polls": 22625,
-  "items": 321,
-  "matched": 93,
+  "polls": 24125,
+  "items": 336,
+  "matched": 101,
   "errors": 0
  },
  "wire_sources": {
   "businesswire": {
-   "polls": 9048,
-   "items": 48,
-   "matched": 14,
+   "polls": 9648,
+   "items": 49,
+   "matched": 15,
    "errors": 0
   },
   "prnewswire": {
-   "polls": 13577,
-   "items": 273,
-   "matched": 79,
+   "polls": 14477,
+   "items": 287,
+   "matched": 86,
    "errors": 0
   },
   "finnhub": {
@@ -43,26 +43,26 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2194,
-   "items": 381,
-   "matched": 76,
+   "messages": 2347,
+   "items": 414,
+   "matched": 84,
    "errors": 0,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 12343,
-  "filings": 518,
-  "matched": 365,
-  "errors": 347,
-  "handed_on": 56,
+  "polls": 13567,
+  "filings": 544,
+  "matched": 381,
+  "errors": 409,
+  "handed_on": 72,
   "looks": 300,
   "median_s": 0.2,
-  "p90_s": 1.58
+  "p90_s": 1.32
  },
  "fast": {
-  "received": 89,
-  "rated": 29,
+  "received": 110,
+  "rated": 37,
   "candidates": 1,
   "entered": 0,
   "late": 3
@@ -77,10 +77,10 @@
   "asked_today": 0
  },
  "about": {
-  "asked": 29,
-  "with_size": 27,
-  "with_trend": 29,
-  "with_move": 24,
+  "asked": 37,
+  "with_size": 35,
+  "with_trend": 37,
+  "with_move": 32,
   "busy": 0
  },
  "orb_stage": "idle",
@@ -89,7 +89,7 @@
  "open_trades": [],
  "trades_today": 0,
  "errors_today": 0,
- "flattened": false,
- "phase": "regular",
+ "flattened": true,
+ "phase": "post",
  "extended": true
 }
