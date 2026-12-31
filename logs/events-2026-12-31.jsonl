@@ -388,3 +388,19 @@
 {"t": "2026-12-31T18:56:31Z", "kind": "fast_skipped", "reason": "min_price", "article": "0001062993-26-006718", "source": "sec", "symbol": "ZSTK", "headline": "ZeroStack Corp. files 8-K with the SEC: Regulation FD Disclosure", "phase": "regular", "age_s": 30}
 {"t": "2026-12-31T19:00:55Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 18, "quote_ok": 17}, "news": {"n": 2, "seeing": 0, "trade_60s": 1, "quote_ok": 0}}
 {"t": "2026-12-31T19:05:55Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 14, "trade_60s": 19, "quote_ok": 13}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:10:55Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 17, "trade_60s": 19, "quote_ok": 14}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:15:56Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 17, "trade_60s": 17, "quote_ok": 16}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:19:51Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-31T19:20:56Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 16, "trade_60s": 18, "quote_ok": 15}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:25:57Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 19, "quote_ok": 16}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:30:57Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 20, "quote_ok": 17}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:35:57Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 20, "quote_ok": 15}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:40:58Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 19, "quote_ok": 15}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:45:58Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 20, "quote_ok": 16}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:50:59Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 18, "quote_ok": 17}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T19:53:27Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2026-12-31T19:55:59Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 18, "trade_60s": 18, "quote_ok": 17}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T20:00:59Z", "kind": "sec_item", "acc": "0001213900-26-134505", "symbol": "UCFI", "company": "CN Healthy Food Tech Group Corp.", "cik": 1901203, "items": ["5.08"], "accepted": "2026-12-31T20:00:23Z"}
+{"t": "2026-12-31T20:00:59Z", "kind": "fast_skipped", "reason": "no_stats", "article": "0001213900-26-134505", "source": "sec", "symbol": "UCFI", "headline": "CN Healthy Food Tech Group Corp. files 8-K with the SEC: Item 5.08", "phase": "regular", "age_s": 36}
+{"t": "2026-12-31T20:00:59Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 16, "trade_60s": 19, "quote_ok": 14}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
+{"t": "2026-12-31T20:06:00Z", "kind": "feed_view", "phase": "regular", "feed": "iex", "liquid": {"n": 20, "seeing": 19, "trade_60s": 18, "quote_ok": 18}, "news": {"n": 1, "seeing": 0, "trade_60s": 0, "quote_ok": 0}}
