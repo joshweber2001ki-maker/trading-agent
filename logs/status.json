@@ -1,5 +1,5 @@
 {
- "t": "2026-12-31T00:06:51Z",
+ "t": "2026-12-31T01:06:56Z",
  "version": "e7a1bc6766b60298a1a1bbd84fb8870b22196c5d",
  "day": "2026-12-30",
  "trading_day": true,
@@ -18,21 +18,21 @@
   "candidates": 0
  },
  "wires": {
-  "polls": 28632,
-  "items": 364,
-  "matched": 67,
+  "polls": 30131,
+  "items": 375,
+  "matched": 71,
   "errors": 0
  },
  "wire_sources": {
   "prnewswire": {
-   "polls": 17182,
-   "items": 304,
-   "matched": 52,
+   "polls": 18081,
+   "items": 313,
+   "matched": 56,
    "errors": 0
   },
   "businesswire": {
-   "polls": 11450,
-   "items": 60,
+   "polls": 12050,
+   "items": 62,
    "matched": 15,
    "errors": 0
   },
@@ -43,15 +43,15 @@
    "errors": 0
   },
   "wirealpha": {
-   "messages": 2735,
-   "items": 480,
-   "matched": 36,
+   "messages": 2881,
+   "items": 506,
+   "matched": 40,
    "errors": 14,
    "connected": true
   }
  },
  "edgar": {
-  "polls": 11615,
+  "polls": 11621,
   "filings": 140,
   "matched": 87,
   "errors": 1124,
@@ -90,6 +90,6 @@
  "trades_today": 1,
  "errors_today": 0,
  "flattened": true,
- "phase": "post",
+ "phase": null,
  "extended": true
 }
