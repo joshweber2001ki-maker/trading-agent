@@ -26,3 +26,8 @@
 {"t": "2027-01-01T11:06:24Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
 {"t": "2027-01-01T11:55:13Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
 {"t": "2027-01-01T12:48:14Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2027-01-01T13:31:01Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2027-01-01T13:31:19Z", "kind": "wire_item", "id": "prnewswire:ess-helps-everyone-prioritize-fitness-in-2027-302976710.html", "symbol": "PLNT", "published": "2027-01-01T13:30:00Z", "headline": "New Year, New Goals: Planet Fitness Helps Everyone Prioritize Fitness in 2027", "source": "prnewswire", "company": "Planet Fitness, Inc."}
+{"t": "2027-01-01T14:01:23Z", "kind": "wire_item", "id": "wa-prnewswire:c869f1f8-435c-4c7a-a744-c1e0af189e68", "symbol": "NVDA", "published": "2027-01-01T14:00:00Z", "headline": "NVDA 8-DAY DEADLINE ALERT: Hagens Berman Updates NVIDIA Corporation (NASDAQ: NVDA) Investors on New Reporting Regarding Extended Payment Ter", "source": "wa-prnewswire", "company": "", "sent": "2027-01-01T14:01:23.297731+00:00", "latency_ms": 83040, "alert": true}
+{"t": "2027-01-01T14:01:24Z", "kind": "wire_item", "id": "prnewswire:curities-class-action-and-regulatory-scrutiny-302976726.html", "symbol": "NVDA", "published": "2027-01-01T14:00:00Z", "headline": "NVDA 8-DAY DEADLINE ALERT: Hagens Berman Updates NVIDIA Corporation (NASDAQ: NVDA) Investors on New Reporting Regarding Extended Payment Ter", "source": "prnewswire", "company": "Hagens Berman Sobol Shapiro LLP", "alert": true}
+{"t": "2027-01-01T14:06:10Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
