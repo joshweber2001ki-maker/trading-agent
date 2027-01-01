@@ -47,3 +47,5 @@
 {"t": "2027-01-01T15:01:24Z", "kind": "wire_item", "id": "wa-prnewswire:84f6a9dc-8c85-4a8a-91c7-7f819832b2a1", "symbol": "NOW", "published": "2027-01-01T15:00:00Z", "headline": "ServiceNow (NOW) Faces Securities Class Action Amid Surprise cRPO Sequential Growth Slowdown, $42 Billion Market Value Erased - Hagens Berma", "source": "wa-prnewswire", "company": "", "sent": "2027-01-01T15:01:24.723739+00:00", "latency_ms": 84340, "alert": true}
 {"t": "2027-01-01T15:01:25Z", "kind": "wire_item", "id": "wa-prnewswire:53172820-d2b7-4272-b241-69d5c6a9783a", "symbol": "MDLN", "published": "2027-01-01T15:00:00Z", "headline": "Medline Inc. (NASDAQ: MDLN) Securities Class Action: Hagens Berman Alerts Investors in $MDLN Stock Fraud Lawsuit Ahead of January 25, 2027 L", "source": "wa-prnewswire", "company": "", "sent": "2027-01-01T15:01:25.131440+00:00", "latency_ms": 84727, "alert": true}
 {"t": "2027-01-01T15:31:28Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2027-01-01T16:16:25Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
+{"t": "2027-01-01T16:51:51Z", "kind": "error", "where": "edgar", "error": "ReadTimeout('')"}
